@@ -1275,9 +1275,9 @@ function addRelationRow(data, afterRow) {
     <div class="re-actions">
       <button type="button" class="btn-mini re-up" title="माथि सार्नुहोस्" aria-label="माथि सार्नुहोस्">↑</button>
       <button type="button" class="btn-mini re-down" title="तल सार्नुहोस्" aria-label="तल सार्नुहोस्">↓</button>
-      <button type="button" class="btn-mini re-insert" title="यसैको तल नयाँ नाता थप्नुहोस्">+ यहाँ थप्नुहोस्</button>
-      <button type="button" class="btn-mini btn-danger re-rm" title="हटाउनुहोस्" aria-label="यो नाता हटाउनुहोस्">✕</button>
+      <button type="button" class="btn-mini btn-danger re-rm" title="यो बक्स हटाउनुहोस्" aria-label="यो बक्स हटाउनुहोस्">✕</button>
     </div>
+    <button type="button" class="re-insert" title="यसैको तल नयाँ बक्स थप्नुहोस्" aria-label="यसैको तल नयाँ बक्स थप्नुहोस्">+</button>
   `;
   const relSel = row.querySelector(".re-rel");
   const customIn = row.querySelector(".re-rel-custom");
@@ -1288,10 +1288,12 @@ function addRelationRow(data, afterRow) {
   });
   row.querySelector(".re-rm").addEventListener("click", () => row.remove());
   row.querySelector(".re-insert").addEventListener("click", () => {
-    const nr = addRelationRow(null, row);
+    let rel = relSel.value;
+    if (rel === "अन्य") rel = customIn.value.trim() || "अन्य";
+    const nr = addRelationRow(rel ? { relation: rel, name: "", gotra: "" } : null, row);
     if (nr) {
-      const sel = nr.querySelector(".re-rel");
-      if (sel) sel.focus();
+      const target = rel ? nr.querySelector(".re-name") : nr.querySelector(".re-rel");
+      if (target) target.focus();
     }
   });
   row.querySelector(".re-up").addEventListener("click", () => {

@@ -690,15 +690,17 @@ mark.hl{background:#fff176;color:#000;padding:0 2px;border-radius:2px}
 
 /* नयाँ सरल नाता सम्पादक (क्रमबद्ध गतिशील सूची) */
 .relations-editor-section{border:1px solid #d5c8b2;border-radius:8px;padding:10px 12px;background:#faf6ec}
-.relation-edit-row{display:flex;flex-wrap:wrap;gap:6px;align-items:flex-start;padding:8px 0;border-bottom:1px dashed #e0d2b8}
-.relation-edit-row:last-child{border-bottom:none;padding-bottom:0}
+#relationRowsContainer{padding:2px 0 8px}
+.relation-edit-row{position:relative;display:flex;flex-wrap:wrap;gap:8px;align-items:flex-start;padding:10px 10px 12px;margin-bottom:18px;border:1px solid #e0d2b8;border-radius:10px;background:#fffdf8}
 .re-fields{flex:1 1 430px;display:grid;grid-template-columns:minmax(130px,1.05fr) minmax(130px,1.25fr) minmax(100px,.85fr);gap:6px;min-width:0}
 .re-rel-wrap{display:flex;flex-direction:column;gap:4px;min-width:0}
 .re-fields input,.re-fields select{font:inherit;padding:8px 9px;border:1px solid #aaa;border-radius:6px;background:#fff;color:#111;font-weight:600;min-width:0;width:100%}
 .re-rel-custom[hidden]{display:none}
 .re-actions{display:flex;gap:4px;align-items:center;flex-wrap:wrap;flex:0 1 auto}
 .re-actions .btn-mini{padding:6px 8px;font-size:.78rem;line-height:1.2}
-.re-actions .re-insert{background:#fff4e0;border-color:#d8b37c;color:#5c1111;font-weight:700}
+.re-insert{position:absolute;left:50%;bottom:-14px;transform:translateX(-50%);width:28px;height:28px;padding:0;display:flex;align-items:center;justify-content:center;border-radius:50%;border:1.5px solid #c99a5b;background:#fff4e0;color:#5c1111;font:inherit;font-size:1.05rem;font-weight:800;line-height:1;cursor:pointer;box-shadow:0 1px 4px rgba(92,17,17,.18);z-index:1}
+.re-insert:hover{background:#7c1919;border-color:#7c1919;color:#fff}
+.re-insert:focus-visible{outline:2px solid #7c1919;outline-offset:2px}
 
 /* नयाँ सरल यजमान विवरण */
 .detail-tithi-simple{display:flex;flex-direction:column;gap:0;padding:4px clamp(12px,2vw,20px);border-radius:14px;background:#fffdf8;border:1px solid #d8c8ad;box-shadow:0 2px 10px rgba(60,35,10,.06)}
@@ -949,17 +951,16 @@ mark.hl{background:#fff176;color:#000;padding:0 2px;border-radius:2px}
 
 @media (max-width:720px){
   .re-fields{grid-template-columns:1fr;flex-basis:100%}
-  .re-actions{width:100%;display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;gap:6px}
-  .re-actions .re-insert{width:100%}
+  .re-actions{width:100%;display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+  .re-actions .btn-mini{width:100%}
   .simple-tithi-row{grid-template-columns:1fr;gap:2px;padding:8px 0}
   .lineage-row{grid-template-columns:1fr;gap:6px}
   .lineage-cell{padding:8px}
   .detail-extra-row{grid-template-columns:1fr;gap:2px;padding:8px 0}
 }
 @media (max-width:480px){
-  .re-actions{grid-template-columns:1fr 1fr}
-  .re-actions .re-insert{grid-column:1 / -1;order:-1}
-  .relation-edit-row{padding:9px 0}
+  .relation-edit-row{padding:9px 9px 11px;margin-bottom:20px}
+  .re-insert{width:30px;height:30px;bottom:-15px}
   .detail-extra-section{padding:4px 10px}
   .detail-tithi-simple{padding:4px 10px}
   .lineage-section{padding:11px 10px}
