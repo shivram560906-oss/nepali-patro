@@ -61,9 +61,9 @@ const fMobile = document.getElementById("fMobile");
 const fGotra2 = document.getElementById("fGotra2");
 const fAddress = document.getElementById("fAddress");
 const fAnya = document.getElementById("fAnya");
-const familyFieldsRoot = document.getElementById("familyFieldsRoot");
-const specialRelRowsContainer = document.getElementById("specialRelRowsContainer");
-const addSpecialRelRowBtn = document.getElementById("addSpecialRelRowBtn");
+const relationRowsContainer = document.getElementById("relationRowsContainer");
+const addRelationRowBtn = document.getElementById("addRelationRowBtn");
+const gotraOptionsDatalist = document.getElementById("gotraOptions");
 const tithiRowsContainer = document.getElementById("tithiRowsContainer");
 const addTithiRowBtn = document.getElementById("addTithiRowBtn");
 const closeModalBtn = document.getElementById("closeModalBtn");
@@ -535,17 +535,23 @@ function saveYajmans() {
 
 function extractEntryTithis(entry) {
   const list = [];
+  const relNames = rel => {
+    if (FAM && FAM.getRelationNames) return FAM.getRelationNames(entry, rel).join(", ");
+    return entry[rel] || "";
+  };
   if (entry["पिता तिथि"] && String(entry["पिता तिथि"]).trim()) {
     const raw = String(entry["पिता तिथि"]).trim();
     const isHusband = /पति/.test(raw);
+    const pitaName = relNames("पिता");
     const forWho = isHusband
       ? "पति तिथि"
-      : (entry["पिता"] && entry["पिता"] !== "यथानाम" ? `पिता (${entry["पिता"]})` : "पिता तिथि");
+      : (pitaName && pitaName !== "यथानाम" ? `पिता (${pitaName})` : "पिता तिथि");
     list.push({ rel: forWho, raw });
   }
   if (entry["माता तिथि"] && String(entry["माता तिथि"]).trim()) {
     const raw = String(entry["माता तिथि"]).trim();
-    const forWho = entry["माता"] && entry["माता"] !== "यथानाम" ? `माता (${entry["माता"]})` : "माता तिथि";
+    const mataName = relNames("माता");
+    const forWho = mataName && mataName !== "यथानाम" ? `माता (${mataName})` : "माता तिथि";
     list.push({ rel: forWho, raw });
   }
   if (Array.isArray(entry["अतिरिक्त तिथिहरू"])) {
@@ -651,7 +657,7 @@ function renderYajmanTab() {
       e["नाम"] || "",
       e["गोत्र१"] || "",
       [
-        e["पिता"], e["माता"], e["पिता तिथि"], e["माता तिथि"], e["मोबाईल नम्बर"], e["अन्य"],
+        e["पिता तिथि"], e["माता तिथि"], e["मोबाईल नम्बर"], e["अन्य"],
         FAM && FAM.buildShraddhaNames ? FAM.buildShraddhaNames(e).map(n => n.relation + " " + n.name).join(" ") : ""
       ].join(" ")
     ));
@@ -723,10 +729,11 @@ function renderYajmanTab() {
                  }).join("")
                : `<div class="rule-note">तिथि प्रविष्ट गरिएको छैन।</div>`;
 
+             const relNamesOf = rel => (FAM && FAM.getRelationNames) ? FAM.getRelationNames(e, rel).join(", ") : (e[rel] || "");
              const anc = [
-               e["पिता"] ? `पिता: ${e["पिता"]}` : "",
-               e["माता"] ? `माता: ${e["माता"]}` : "",
-               e["प्रपिता"] ? `प्रपिता: ${e["प्रपिता"]}` : ""
+               relNamesOf("पिता") ? `पिता: ${relNamesOf("पिता")}` : "",
+               relNamesOf("माता") ? `माता: ${relNamesOf("माता")}` : "",
+               relNamesOf("प्रपिता") ? `प्रपिता: ${relNamesOf("प्रपिता")}` : ""
              ].filter(Boolean).join(" | ");
 
              return `<article class="yj-card" data-yidx="${idx}">
@@ -886,70 +893,103 @@ if (document.fonts && document.fonts.ready) {
 
 let activeDetailIdx = -1;
 
-function detailCellHtml(label, name) {
-  return `<div class="gen-cell">
-    <span class="gen-role">${esc(label)}</span>
-    <span class="gen-name">${name ? esc(name) : "-"}</span>
+function detailLineageCellHtml(row) {
+  const r = row || {};
+  const name = r.name ? esc(r.name) : "-";
+  const gotra = r.gotra ? esc(r.gotra) : "-";
+  return `<div class="lineage-cell">
+    <span class="lineage-rel">${esc(r.label || r.relation || "")}</span>
+    <span class="lineage-name">${name}</span>
+    <span class="lineage-gotra">${gotra}</span>
   </div>`;
 }
 
-function detailGenRowsHtml(gens) {
-  // बायाँ पहिले पुरुष (पिता/प्रपिता/मातामह...), दायाँ महिला (माता/प्रमाता/मातामही...)
-  return `<div class="gen-list">${gens.map(g => `<div class="gen-row">
-    ${detailCellHtml(g.maleLabel, g.male)}
-    ${detailCellHtml(g.femaleLabel, g.female)}
+function detailLineageRowsHtml(rows) {
+  const list = Array.isArray(rows) ? rows : [];
+  const pairs = [];
+  for (let i = 0; i < list.length; i += 2) pairs.push([list[i], list[i + 1] || null]);
+  return `<div class="lineage-rows">${pairs.map(([left, right]) => `<div class="lineage-row">
+    ${detailLineageCellHtml(left)}
+    ${right ? detailLineageCellHtml(right) : ""}
   </div>`).join("")}</div>`;
 }
 
-function detailRelGroupsHtml(groups) {
-  if (!groups.length) {
-    return `<div class="detail-empty-note">नातागोता तथा आफन्तको विवरण प्रविष्ट गरिएको छैन।</div>`;
-  }
-  return `<div class="rel-grid">${groups.map(g => `
-    <div class="rel-card" data-rel-group="${esc(g.id)}">
-      <div class="rel-card-head">
-        <h4>${esc(g.title)}</h4>
-        ${g.hint ? `<span class="rel-hint">${esc(g.hint)}</span>` : ""}
-      </div>
-      <div class="rel-table">
-        <div class="rel-head-row">
-          <span>${esc(g.leftLabel)}</span>
-          <span>${esc(g.rightLabel)}</span>
-        </div>
-        ${g.rows.map(r => {
-          if (g.id === "specialRelations") {
-            const relHtml = r.relation ? `<strong class="rel-name">${esc(r.relation)}</strong>` : `<span class="rel-empty">-</span>`;
-            const nmHtml = r.name ? `<strong class="rel-name">${esc(r.name)}</strong>` : `<span class="rel-empty">-</span>`;
-            return `<div class="rel-row">
-              <div class="rel-person">${relHtml}</div>
-              <div class="rel-person">${nmHtml}</div>
-            </div>`;
-          }
-          const gotraHtml = g.showGotra && r.gotra ? `<span class="gotra-label">${esc(r.gotra)}</span>` : "";
-          const nameHtml = r.name ? `<strong class="rel-name">${esc(r.name)}</strong>` : `<span class="rel-empty">-</span>`;
-          const spouseHtml = r.spouse ? `<span class="rel-spouse">${esc(r.spouse)}</span>` : `<span class="rel-empty">-</span>`;
-          return `<div class="rel-row">
-            <div class="rel-person">${gotraHtml}${nameHtml}</div>
-            <div class="rel-person rel-person-spouse">${spouseHtml}</div>
-          </div>`;
-        }).join("")}
-      </div>
-    </div>`).join("")}</div>`;
+function detailDefaultGotraForRelation(relation, view) {
+  const rel = String(relation || "").trim();
+  const pitri = new Set([
+    "पिता", "माता", "प्रपिता", "प्रमाता", "बृद्ध प्रपिता", "बृद्ध प्रमाता",
+    "ज्येष्ठ पिता", "मध्यम पिता", "कनिष्ठ पिता", "भाइ १", "भाइ २",
+    "बहिनी १", "बहिनी २", "पिताकी बहिनी", "दाजु", "दिदी", "भाइ", "बहिनी"
+  ]);
+  const matri = new Set([
+    "मातामह", "मातामही", "प्रमातामह", "प्रमातामही", "बृद्ध मातामह", "बृद्ध मातामही",
+    "मामा/मातुल", "आमाकी बहिनी"
+  ]);
+  if (pitri.has(rel)) return view.pitriGotra || "";
+  if (matri.has(rel)) return view.matriGotra || "";
+  return "";
 }
 
-function detailShraddhaNamesHtml(names) {
-  const list = Array.isArray(names) ? names : [];
-  if (!list.length) {
-    return `<div class="detail-empty-note">मृत नाताको नाम प्रविष्ट गरिएको छैन। सम्पादन गरेर पिता, माता, प्रपिता, मामा/मातुल आदिको नाम भर्नुहोस्।</div>`;
+function detailExtraRowsHtml(rows, view) {
+  const list = Array.isArray(rows) ? rows.filter(r => r && r.name) : [];
+  if (!list.length) return "";
+  return `<section class="detail-extra-section" id="detailExtraRelationsSection">
+    <div class="detail-extra-list">${list.map(r => {
+      const gotra = r.gotra || detailDefaultGotraForRelation(r.relation, view) || "-";
+      return `<div class="detail-extra-row">
+        <span class="detail-extra-rel">${esc(r.relation)}</span>
+        <span class="detail-extra-person">
+          <strong class="detail-extra-name">${esc(r.name)}</strong>
+          <span class="detail-extra-gotra">${esc(gotra)}</span>
+        </span>
+      </div>`;
+    }).join("")}</div>
+  </section>`;
+}
+
+function detailTithiValueHtml(info) {
+  if (!info) return `<span class="detail-tithi-empty">-</span>`;
+  const pt = info.pt;
+  const tithiLabel = pt && pt.ok ? pt.label : (info.raw || "");
+  let whenHtml = "";
+  if (info.up && info.up.day && info.up.day.bs) {
+    const up = info.up;
+    const bs = up.day.bs;
+    const dateStr = `${dig(up.year)} ${bs.monthName} ${dig(bs.gate)}, ${P.WEEK[up.day.wd]}`;
+    whenHtml = `<span class="detail-tithi-date">${esc(dateStr)}${up.daysLeft === 0 ? " (आज)" : ` (${dig(up.daysLeft)} दिन बाँकी)`}</span>`;
+  } else if (pt && !pt.ok) {
+    whenHtml = `<span class="detail-tithi-warn">अपूर्ण (${esc(pt.reason || "?")})</span>`;
   }
-  return `<ol class="shraddha-name-list">${list.map((n, i) => `<li class="shraddha-name-item">
-    <span class="shraddha-order">${dig(i + 1)}</span>
-    <span class="rel-tag">${esc(n.relation)}</span>
-    <span class="shraddha-person">
-      <strong>${esc(n.name)}</strong>
-      ${n.gotra ? `<span class="gotra-label">${esc(n.gotra)}</span>` : ""}
-    </span>
-  </li>`).join("")}</ol>`;
+  return `<span class="detail-tithi-main"><strong>${esc(tithiLabel)}</strong></span>${whenHtml}`;
+}
+
+function detailTithiSectionHtml(tithiInfos) {
+  const list = Array.isArray(tithiInfos) ? tithiInfos : [];
+  const isPita = info => /^पिता(?:\s*\(| तिथि|$)/u.test(info.rel || "");
+  const isMata = info => /^माता(?:\s*\(| तिथि|$)/u.test(info.rel || "");
+  const pita = list.find(isPita) || null;
+  const mata = list.find(isMata) || null;
+  const others = list.filter(info => !isPita(info) && !isMata(info));
+  const othersHtml = others.length
+    ? others.map(info => `<div class="detail-other-tithi">
+        <span class="detail-other-tithi-rel">${esc(info.rel || "अन्य तिथि")}</span>
+        <span class="detail-other-tithi-val">${detailTithiValueHtml(info)}</span>
+      </div>`).join("")
+    : `<span class="detail-tithi-empty">-</span>`;
+  return `<section class="detail-tithi-section detail-tithi-simple" id="detailTithiSection">
+    <div class="simple-tithi-row">
+      <span class="simple-tithi-label">पिता तिथि</span>
+      <div class="simple-tithi-val">${detailTithiValueHtml(pita)}</div>
+    </div>
+    <div class="simple-tithi-row">
+      <span class="simple-tithi-label">माता तिथि</span>
+      <div class="simple-tithi-val">${detailTithiValueHtml(mata)}</div>
+    </div>
+    <div class="simple-tithi-row">
+      <span class="simple-tithi-label">अन्य तिथि</span>
+      <div class="simple-tithi-val">${othersHtml}</div>
+    </div>
+  </section>`;
 }
 
 function detailTithiShortName(no) {
@@ -1076,13 +1116,11 @@ function openYajmanDetailModal(idx, opts) {
     address: entry["ठेगाना"] || "",
     pitriGotra: entry["गोत्र१"] || "",
     matriGotra: entry["गोत्र२"] || "",
-    pitriGen: [],
-    matriGen: [],
-    groups: [],
-    shraddhaNames: [],
+    pitriRows: [],
+    matriRows: [],
+    extraRows: [],
     notes: entry["अन्य"] || ""
   };
-  const shraddhaNames = Array.isArray(view.shraddhaNames) ? view.shraddhaNames : [];
   if (detailModalTitle) {
     detailModalTitle.textContent = view.gotra ? `${view.name} — ${view.gotra}` : view.name;
   }
@@ -1107,42 +1145,6 @@ function openYajmanDetailModal(idx, opts) {
     }
   });
   const panchangTopHtml = detailPanchangTopHtml(tithiInfos, opts);
-  const tithiHtml = tithiInfos.length
-    ? tithiInfos.map(info => {
-        const pt = info.pt;
-        const up = info.up;
-        const whenStr = up
-          ? `${daysBadgeHtml(up.daysLeft)} <span class="detail-tithi-date">${dig(up.year)} ${up.day.bs.monthName} ${dig(up.day.bs.gate)}, ${P.WEEK[up.day.wd]}</span>`
-          : `<span class="days-pill warn">अपूर्ण (${esc(pt.reason || "?")})</span>`;
-        return `<div class="yj-tithi-item detail-tithi-item">
-          <div class="detail-tithi-name"><span class="rel-tag">${esc(info.rel)}</span> <strong>${esc(pt.ok ? pt.label : info.raw)}</strong></div>
-          <div class="detail-tithi-when">${whenStr}</div>
-        </div>`;
-      }).join("")
-    : `<div class="rule-note">तिथि प्रविष्ट गरिएको छैन।</div>`;
-
-  const pitriCol = `
-    <section class="fam-col fam-col-pitri">
-      <div class="fam-col-head">
-        <div>
-          <span class="fam-col-kicker">पितृ पक्ष</span>
-          <h3 class="fam-col-title">पिता–पितामह वंश</h3>
-        </div>
-        <span class="gotra-badge">${esc(view.pitriGotra || "गोत्र उल्लेख छैन")}</span>
-      </div>
-      ${detailGenRowsHtml(view.pitriGen)}
-    </section>`;
-
-  const matriCol = `
-    <section class="fam-col fam-col-matri">
-      <div class="fam-col-head">
-        <div>
-          <span class="fam-col-kicker">मातृ पक्ष</span>
-          <h3 class="fam-col-title">मातामह <span class="fam-col-gotra">${esc(view.matriGotra || "गोत्र उल्लेख छैन")}</span></h3>
-        </div>
-      </div>
-      ${detailGenRowsHtml(view.matriGen)}
-    </section>`;
 
   detailModalBody.innerHTML = `
     ${panchangTopHtml}
@@ -1150,7 +1152,7 @@ function openYajmanDetailModal(idx, opts) {
     <header class="detail-hero">
       <div class="detail-hero-line detail-hero-id">
         <h2 class="detail-name">${esc(view.name)}</h2>
-        <span class="detail-gotra">${esc(view.gotra || "गोत्र उल्लेख छैन")}</span>
+        <span class="detail-gotra">${esc(view.gotra || "-")}</span>
       </div>
       <div class="detail-hero-line detail-hero-contact">
         <span class="detail-contact-item"><span class="detail-contact-label">फोन</span><strong>${view.phone ? esc(dig(view.phone)) : "-"}</strong></span>
@@ -1159,29 +1161,20 @@ function openYajmanDetailModal(idx, opts) {
     </header>
 
     <div class="detail-body-inner">
-      <section class="detail-tithi-section">
-        <h3 class="detail-block-title">श्राद्ध / स्मृति तिथिहरू — कसको तिथि</h3>
-        <p class="detail-section-note detail-tithi-note">तिथि सम्बन्धित व्यक्तिको मात्र हो; श्राद्धमा लिने सबै मृत नाताका नाम तल छुट्टै सूचीमा छन्।</p>
-        <div class="detail-tithi-list">${tithiHtml}</div>
+      ${detailTithiSectionHtml(tithiInfos)}
+
+      <section class="lineage-section lineage-pitri" id="detailPitriSection">
+        <h3 class="lineage-title">पितृ</h3>
+        ${detailLineageRowsHtml(view.pitriRows)}
       </section>
 
-      <section class="detail-name-section" id="detailShraddhaNamesSection">
-        <h3 class="detail-block-title">श्राद्धमा लिने नामहरू <span class="detail-name-count">जम्मा ${dig(shraddhaNames.length)} नाम</span></h3>
-        <p class="detail-section-note">जुनसुकै तिथिको श्राद्ध/संकल्प गर्दा तलका मृत नाताहरूको नाम यही इन्ट्रि क्रमले लिनुपर्छ। जिउँदै भएका व्यक्तिको नाम यहाँ आउँदैन (सम्पादनमा खाली राखिएको हुन्छ)।</p>
-        ${detailShraddhaNamesHtml(shraddhaNames)}
+      <section class="lineage-section lineage-matri" id="detailMatriSection">
+        <h3 class="lineage-title">मातृ</h3>
+        ${detailLineageRowsHtml(view.matriRows)}
       </section>
 
-      <section class="detail-family">
-        <div class="fam-columns">
-          ${pitriCol}
-          ${matriCol}
-        </div>
-        <div class="detail-rel-section">
-          <h3 class="detail-block-title">नातागोता तथा आफन्त</h3>
-          ${detailRelGroupsHtml(view.groups)}
-        </div>
-        ${view.notes ? `<div class="detail-note"><strong>अन्य विवरण:</strong> ${esc(dig(view.notes))}</div>` : ""}
-      </section>
+      ${detailExtraRowsHtml(view.extraRows, view)}
+      ${view.notes ? `<div class="detail-note">${esc(dig(view.notes))}</div>` : ""}
     </div>
   `;
   detailModalEl.hidden = false;
@@ -1217,84 +1210,130 @@ function closeDetailModal() {
   document.body.classList.remove("modal-open");
 }
 
-function renderFamilyFields() {
-  if (!familyFieldsRoot) return;
-  const groups = (FAM && Array.isArray(FAM.RELATION_GROUPS)) ? FAM.RELATION_GROUPS : [];
-  familyFieldsRoot.innerHTML = groups.map(group => `
-    <section class="rel-edit-group" data-rel-group="${esc(group.id)}">
-      <h4 class="rel-edit-group-title">${esc(group.title)}</h4>
-      ${group.hint ? `<p class="editor-hint">${esc(group.hint)}</p>` : ""}
-      <div class="form-grid">
-        ${group.fields.map(field => `<label>${esc(field.label)}<input type="text" data-rel-key="${esc(field.key)}"${field.domId ? ` id="${esc(field.domId)}"` : ""} autocomplete="off" placeholder="नाम (जिउँदै भए खाली)"></label>`).join("")}
-      </div>
-    </section>`).join("");
+function relationOptionList() {
+  if (FAM && Array.isArray(FAM.RELATION_OPTIONS) && FAM.RELATION_OPTIONS.length) return FAM.RELATION_OPTIONS;
+  return ["पिता", "माता", "प्रपिता", "प्रमाता", "बृद्ध प्रपिता", "बृद्ध प्रमाता", "मातामह", "मातामही", "अन्य"];
 }
 
-function fillFamilyFields(entry) {
-  if (!familyFieldsRoot) return;
-  familyFieldsRoot.querySelectorAll("[data-rel-key]").forEach(input => {
-    const key = input.getAttribute("data-rel-key");
-    input.value = entry && entry[key] != null ? String(entry[key]) : "";
-  });
+function relationSelectOptionsHtml(selectedVal) {
+  const opts = relationOptionList();
+  const val = String(selectedVal || "");
+  const known = opts.includes(val);
+  const effective = val ? (known ? val : "अन्य") : "";
+  const out = [`<option value="">नाता छान्नुहोस्</option>`];
+  for (const o of opts) {
+    out.push(`<option value="${esc(o)}"${o === effective ? " selected" : ""}>${esc(o)}</option>`);
+  }
+  return out.join("");
 }
 
-function specialRelOptionsHtml(selectedVal) {
-  const base = (FAM && Array.isArray(FAM.SPECIAL_RELATION_OPTIONS)) ? FAM.SPECIAL_RELATION_OPTIONS.slice() : ["अन्य"];
-  if (!base.includes("अन्य")) base.push("अन्य");
-  const value = selectedVal || "छोरा";
-  return base.map(o => `<option value="${esc(o)}"${o === value ? " selected" : ""}>${esc(o)}</option>`).join("");
+function refreshGotraDatalist() {
+  if (!gotraOptionsDatalist) return;
+  const set = new Set();
+  const add = v => { const s = String(v || "").trim(); if (s) set.add(s); };
+  if (Array.isArray(yajmanList)) {
+    yajmanList.forEach(e => { add(e["गोत्र१"]); add(e["गोत्र२"]); });
+    if (FAM && FAM.getRelationRows) {
+      yajmanList.forEach(e => FAM.getRelationRows(e).forEach(r => add(r.gotra)));
+    }
+  }
+  if (Array.isArray(gotraList)) {
+    gotraList.forEach(g => {
+      const name = String((g && g["गोत्र"]) || "").trim();
+      if (!name) return;
+      add(name);
+      add(`${name} गोत्र`);
+    });
+  }
+  gotraOptionsDatalist.innerHTML = [...set]
+    .sort((a, b) => a.localeCompare(b, "hi"))
+    .map(v => `<option value="${esc(v)}"></option>`)
+    .join("");
 }
 
-function addSpecialRelRow(data) {
-  if (!specialRelRowsContainer) return;
+function addRelationRow(data, afterRow) {
+  if (!relationRowsContainer) return null;
   data = data || {};
   const rawRel = String(data.relation || "").trim();
-  const opts = (FAM && Array.isArray(FAM.SPECIAL_RELATION_OPTIONS)) ? FAM.SPECIAL_RELATION_OPTIONS : ["अन्य"];
+  const opts = relationOptionList();
   const known = opts.includes(rawRel);
-  const selected = rawRel ? (known ? rawRel : "अन्य") : "छोरा";
+  const selected = rawRel ? (known ? rawRel : "अन्य") : "";
   const customVal = rawRel && !known ? rawRel : "";
   const nameVal = String(data.name || "");
+  const gotraVal = String(data.gotra || "");
   const row = document.createElement("div");
-  row.className = "special-rel-row";
+  row.className = "relation-edit-row";
   row.innerHTML = `
-    <select class="sr-rel" aria-label="नाता">${specialRelOptionsHtml(selected)}</select>
-    <input type="text" class="sr-name" value="${esc(nameVal)}" placeholder="मृत्यु भएको व्यक्तिको नाम" autocomplete="off">
-    <button type="button" class="btn-mini btn-danger sr-rm" title="हटाउनुहोस्" aria-label="यो नाता हटाउनुहोस्">✕</button>
-    <input type="text" class="sr-custom" value="${esc(customVal)}" placeholder="नाताको नाम लेख्नुहोस् (जस्तै: भान्जा)" aria-label="अन्य नाताको नाम"${customVal ? "" : " hidden"}>
+    <div class="re-fields">
+      <div class="re-rel-wrap">
+        <select class="re-rel" aria-label="नाता">${relationSelectOptionsHtml(selected)}</select>
+        <input type="text" class="re-rel-custom" value="${esc(customVal)}" placeholder="नाता लेख्नुहोस्" aria-label="अन्य नाता" autocomplete="off"${selected === "अन्य" ? "" : " hidden"}>
+      </div>
+      <input type="text" class="re-name" value="${esc(nameVal)}" placeholder="नाम" aria-label="नाम" autocomplete="off">
+      <input type="text" class="re-gotra" value="${esc(gotraVal)}" list="gotraOptions" placeholder="गोत्र" aria-label="गोत्र" autocomplete="off">
+    </div>
+    <div class="re-actions">
+      <button type="button" class="btn-mini re-up" title="माथि सार्नुहोस्" aria-label="माथि सार्नुहोस्">↑</button>
+      <button type="button" class="btn-mini re-down" title="तल सार्नुहोस्" aria-label="तल सार्नुहोस्">↓</button>
+      <button type="button" class="btn-mini re-insert" title="यसैको तल नयाँ नाता थप्नुहोस्">+ यहाँ थप्नुहोस्</button>
+      <button type="button" class="btn-mini btn-danger re-rm" title="हटाउनुहोस्" aria-label="यो नाता हटाउनुहोस्">✕</button>
+    </div>
   `;
-  const relSel = row.querySelector(".sr-rel");
-  const customIn = row.querySelector(".sr-custom");
+  const relSel = row.querySelector(".re-rel");
+  const customIn = row.querySelector(".re-rel-custom");
   relSel.addEventListener("change", () => {
     const isOther = relSel.value === "अन्य";
     customIn.hidden = !isOther;
     if (isOther) customIn.focus();
   });
-  row.querySelector(".sr-rm").addEventListener("click", () => row.remove());
-  specialRelRowsContainer.appendChild(row);
-}
-
-function fillSpecialRelRows(entry) {
-  if (!specialRelRowsContainer) return;
-  specialRelRowsContainer.innerHTML = "";
-  const list = entry && Array.isArray(entry["विशेष नाता"]) ? entry["विशेष नाता"] : [];
-  for (const item of list) {
-    if (!item) continue;
-    if (typeof item === "string") addSpecialRelRow({ relation: "अन्य", name: item });
-    else addSpecialRelRow({ relation: item.relation || item.label || "", name: item.name || "" });
+  row.querySelector(".re-rm").addEventListener("click", () => row.remove());
+  row.querySelector(".re-insert").addEventListener("click", () => {
+    const nr = addRelationRow(null, row);
+    if (nr) {
+      const sel = nr.querySelector(".re-rel");
+      if (sel) sel.focus();
+    }
+  });
+  row.querySelector(".re-up").addEventListener("click", () => {
+    const prev = row.previousElementSibling;
+    if (prev) relationRowsContainer.insertBefore(row, prev);
+  });
+  row.querySelector(".re-down").addEventListener("click", () => {
+    const next = row.nextElementSibling;
+    if (next) relationRowsContainer.insertBefore(next, row);
+  });
+  if (afterRow && afterRow.parentNode === relationRowsContainer) {
+    relationRowsContainer.insertBefore(row, afterRow.nextElementSibling);
+  } else {
+    relationRowsContainer.appendChild(row);
   }
+  return row;
 }
 
-function collectSpecialRelRows() {
+function fillRelationRows(entry) {
+  if (!relationRowsContainer) return;
+  relationRowsContainer.innerHTML = "";
+  if (!entry) return;
+  const rows = (FAM && FAM.getRelationRows) ? FAM.getRelationRows(entry) : [];
+  for (const r of rows) addRelationRow(r);
+}
+
+function collectRelationRows() {
   const rows = [];
-  if (!specialRelRowsContainer) return rows;
-  specialRelRowsContainer.querySelectorAll(".special-rel-row").forEach(row => {
-    const relSel = row.querySelector(".sr-rel");
-    const customIn = row.querySelector(".sr-custom");
-    const nameIn = row.querySelector(".sr-name");
+  if (!relationRowsContainer) return rows;
+  relationRowsContainer.querySelectorAll(".relation-edit-row").forEach(row => {
+    const relSel = row.querySelector(".re-rel");
+    const customIn = row.querySelector(".re-rel-custom");
+    const nameIn = row.querySelector(".re-name");
+    const gotraIn = row.querySelector(".re-gotra");
     let relation = relSel ? relSel.value : "";
     if (relation === "अन्य" && customIn) relation = customIn.value.trim() || "अन्य";
+    relation = relation.trim();
     const name = nameIn ? nameIn.value.trim() : "";
-    if (name) rows.push({ relation, name });
+    const gotra = gotraIn ? gotraIn.value.trim() : "";
+    if (!relation) return;
+    if (relation === "अन्य" && !name && !gotra) return;
+    rows.push({ relation, name, gotra });
   });
   return rows;
 }
@@ -1370,6 +1409,7 @@ function addTithiEditorRow(relVal, rawVal) {
 function openYajmanModal(idx) {
   editIndexEl.value = String(idx);
   tithiRowsContainer.innerHTML = "";
+  refreshGotraDatalist();
   if (idx >= 0 && yajmanList[idx]) {
     const e = yajmanList[idx];
     modalTitle.textContent = "यजमान विवरण सम्पादन";
@@ -1378,8 +1418,7 @@ function openYajmanModal(idx) {
     fMobile.value = e["मोबाईल नम्बर"] || "";
     fAddress.value = e["ठेगाना"] || "";
     fGotra2.value = e["गोत्र२"] || "";
-    fillFamilyFields(e);
-    fillSpecialRelRows(e);
+    fillRelationRows(e);
     fAnya.value = e["अन्य"] || "";
 
     if (e["पिता तिथि"]) addTithiEditorRow(/पति/.test(e["पिता तिथि"]) ? "पति तिथि" : "पिता तिथि", e["पिता तिथि"]);
@@ -1394,8 +1433,7 @@ function openYajmanModal(idx) {
     yajmanForm.reset();
     editIndexEl.value = "-1";
     if (fAddress) fAddress.value = "";
-    fillFamilyFields(null);
-    fillSpecialRelRows(null);
+    fillRelationRows(null);
     addTithiEditorRow("पिता तिथि", "");
     if (deleteModalBtn) deleteModalBtn.hidden = true;
   }
@@ -1717,9 +1755,16 @@ nextBtn.addEventListener("click", () => stepPeriod(1));
 todayBtn.addEventListener("click", goToday);
 printBtn.addEventListener("click", () => window.print());
 
-renderFamilyFields();
 addTithiRowBtn.addEventListener("click", () => addTithiEditorRow("अन्य", ""));
-if (addSpecialRelRowBtn) addSpecialRelRowBtn.addEventListener("click", () => addSpecialRelRow(null));
+if (addRelationRowBtn) {
+  addRelationRowBtn.addEventListener("click", () => {
+    const row = addRelationRow(null);
+    if (row) {
+      const sel = row.querySelector(".re-rel");
+      if (sel) sel.focus();
+    }
+  });
+}
 closeModalBtn.addEventListener("click", closeYajmanModal);
 cancelModalBtn.addEventListener("click", closeYajmanModal);
 modalEl.addEventListener("click", e => { if (e.target === modalEl) closeYajmanModal(); });
@@ -1761,16 +1806,13 @@ yajmanForm.addEventListener("submit", e => {
   base["मोबाईल नम्बर"] = fMobile.value.trim();
   base["ठेगाना"] = fAddress ? fAddress.value.trim() : "";
   base["गोत्र२"] = fGotra2.value.trim();
-  if (familyFieldsRoot) {
-    familyFieldsRoot.querySelectorAll("[data-rel-key]").forEach(input => {
-      const key = input.getAttribute("data-rel-key");
-      if (key) base[key] = input.value.trim();
-    });
+  const relationRows = collectRelationRows();
+  if (FAM && Array.isArray(FAM.RELATION_FIELDS)) {
+    for (const f of FAM.RELATION_FIELDS) delete base[f.key];
   }
+  delete base["विशेष नाता"];
+  base["नाता सूची"] = relationRows;
   base["अन्य"] = fAnya.value.trim();
-  const specialRelations = collectSpecialRelRows();
-  if (specialRelations.length) base["विशेष नाता"] = specialRelations;
-  else delete base["विशेष नाता"];
 
   let pitaSet = false, mataSet = false;
   const extras = [];

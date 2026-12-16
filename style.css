@@ -688,6 +688,50 @@ mark.hl{background:#fff176;color:#000;padding:0 2px;border-radius:2px}
 .detail-note{background:#fdf6e6;border:1px solid #e4d2b0;border-left:4px solid #c48a2c;border-radius:9px;padding:10px 13px;font-size:.88rem;color:#3a2f24;overflow-wrap:anywhere}
 .gotra-form-card > div{flex-wrap:wrap}
 
+/* नयाँ सरल नाता सम्पादक (क्रमबद्ध गतिशील सूची) */
+.relations-editor-section{border:1px solid #d5c8b2;border-radius:8px;padding:10px 12px;background:#faf6ec}
+.relation-edit-row{display:flex;flex-wrap:wrap;gap:6px;align-items:flex-start;padding:8px 0;border-bottom:1px dashed #e0d2b8}
+.relation-edit-row:last-child{border-bottom:none;padding-bottom:0}
+.re-fields{flex:1 1 430px;display:grid;grid-template-columns:minmax(130px,1.05fr) minmax(130px,1.25fr) minmax(100px,.85fr);gap:6px;min-width:0}
+.re-rel-wrap{display:flex;flex-direction:column;gap:4px;min-width:0}
+.re-fields input,.re-fields select{font:inherit;padding:8px 9px;border:1px solid #aaa;border-radius:6px;background:#fff;color:#111;font-weight:600;min-width:0;width:100%}
+.re-rel-custom[hidden]{display:none}
+.re-actions{display:flex;gap:4px;align-items:center;flex-wrap:wrap;flex:0 1 auto}
+.re-actions .btn-mini{padding:6px 8px;font-size:.78rem;line-height:1.2}
+.re-actions .re-insert{background:#fff4e0;border-color:#d8b37c;color:#5c1111;font-weight:700}
+
+/* नयाँ सरल यजमान विवरण */
+.detail-tithi-simple{display:flex;flex-direction:column;gap:0;padding:4px clamp(12px,2vw,20px);border-radius:14px;background:#fffdf8;border:1px solid #d8c8ad;box-shadow:0 2px 10px rgba(60,35,10,.06)}
+.simple-tithi-row{display:grid;grid-template-columns:118px minmax(0,1fr);gap:10px;align-items:start;padding:9px 0;border-bottom:1px dashed #e6d8c0}
+.simple-tithi-row:last-child{border-bottom:none}
+.simple-tithi-label{font-size:.9rem;font-weight:800;color:#5c1111;line-height:1.55}
+.simple-tithi-val{min-width:0;display:flex;flex-direction:column;gap:4px;font-size:.9rem;line-height:1.5}
+.detail-tithi-main strong{font-weight:800;color:#1c1610;overflow-wrap:anywhere}
+.detail-tithi-date{font-weight:700;color:#4a4137;font-size:.84rem;overflow-wrap:anywhere}
+.detail-tithi-empty{color:#9b8d7b;font-weight:700}
+.detail-tithi-warn{color:#b71c1c;font-weight:700;font-size:.84rem}
+.detail-other-tithi{display:flex;flex-wrap:wrap;gap:3px 8px;align-items:baseline;min-width:0}
+.detail-other-tithi-rel{font-weight:800;color:#3a2f24;overflow-wrap:anywhere}
+.detail-other-tithi-val{display:inline-flex;flex-wrap:wrap;gap:2px 6px;align-items:baseline;min-width:0}
+.lineage-section{background:#fffdf8;border:1px solid #d8c8ad;border-radius:14px;padding:clamp(12px,2vw,18px);box-shadow:0 2px 10px rgba(60,35,10,.06);min-width:0}
+.lineage-pitri{border-left:5px solid #7c1919}
+.lineage-matri{border-left:5px solid #b3742a}
+.lineage-title{margin:0 0 10px;font-family:"Noto Serif Devanagari",serif;font-size:1.05rem;font-weight:800;color:#5c1111;line-height:1.35}
+.lineage-rows{display:flex;flex-direction:column;gap:6px}
+.lineage-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.lineage-cell{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 8px;align-items:baseline;background:#faf4e7;border:1px solid #e6d8c0;border-radius:9px;padding:8px 10px;min-width:0}
+.lineage-rel{grid-column:1 / -1;font-size:.74rem;font-weight:700;color:#7a6a58;line-height:1.4}
+.lineage-name{font-size:.92rem;font-weight:800;color:#1c1610;overflow-wrap:anywhere;line-height:1.45}
+.lineage-gotra{font-size:.76rem;font-weight:700;color:#7c1919;text-align:right;overflow-wrap:anywhere;line-height:1.45}
+.detail-extra-section{background:#fffdf8;border:1px solid #d8c8ad;border-radius:14px;padding:6px clamp(12px,2vw,18px);box-shadow:0 2px 10px rgba(60,35,10,.06);min-width:0}
+.detail-extra-list{display:flex;flex-direction:column}
+.detail-extra-row{display:grid;grid-template-columns:minmax(105px,.75fr) minmax(0,1.6fr);gap:10px;align-items:baseline;padding:8px 0;border-bottom:1px dashed #e6d8c0}
+.detail-extra-row:last-child{border-bottom:none}
+.detail-extra-rel{font-size:.88rem;font-weight:800;color:#5c1111;overflow-wrap:anywhere;line-height:1.5}
+.detail-extra-person{min-width:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:3px 10px}
+.detail-extra-name{font-size:.93rem;font-weight:800;color:#1c1610;overflow-wrap:anywhere;line-height:1.45}
+.detail-extra-gotra{font-size:.78rem;font-weight:700;color:#7c1919;overflow-wrap:anywhere}
+
 .placeholder-box{
   background:var(--paper);color:#111;border:1.5px solid #cbb99e;border-radius:10px;
   padding:24px;max-width:860px;margin:10px auto;font-family:"Noto Sans Devanagari",sans-serif;
@@ -901,6 +945,24 @@ mark.hl{background:#fff176;color:#000;padding:0 2px;border-radius:2px}
   .detail-tithi-section,.detail-rel-section,.detail-family,.detail-name-section{padding:10px}
   .shraddha-name-item{padding:7px 8px}
   .shraddha-person strong{font-size:.88rem}
+}
+
+@media (max-width:720px){
+  .re-fields{grid-template-columns:1fr;flex-basis:100%}
+  .re-actions{width:100%;display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;gap:6px}
+  .re-actions .re-insert{width:100%}
+  .simple-tithi-row{grid-template-columns:1fr;gap:2px;padding:8px 0}
+  .lineage-row{grid-template-columns:1fr;gap:6px}
+  .lineage-cell{padding:8px}
+  .detail-extra-row{grid-template-columns:1fr;gap:2px;padding:8px 0}
+}
+@media (max-width:480px){
+  .re-actions{grid-template-columns:1fr 1fr}
+  .re-actions .re-insert{grid-column:1 / -1;order:-1}
+  .relation-edit-row{padding:9px 0}
+  .detail-extra-section{padding:4px 10px}
+  .detail-tithi-simple{padding:4px 10px}
+  .lineage-section{padding:11px 10px}
 }
 
 /* प्रिन्ट / A4 Landscape PDF */
