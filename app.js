@@ -686,7 +686,7 @@ function renderYajmanTab() {
                const bsDateStr = bs
                  ? `${dig(ev.year)} ${bs.monthName} ${dig(bs.gate)}, ${P.WEEK[ev.day.wd]}`
                  : "";
-               return `<article class="notif-card js-yj-row" data-yidx="${ev.entryIndex}" role="button" tabindex="0" aria-label="${esc(ev.name)} — ${esc(ev.rel)} — ${esc(ev.tithiLabel)}">
+               return `<article class="notif-card js-yj-row" data-yidx="${ev.entryIndex}" data-rel="${esc(ev.rel)}" data-raw="${esc(ev.raw)}" role="button" tabindex="0" aria-label="${esc(ev.name)} — ${esc(ev.rel)} — ${esc(ev.tithiLabel)}">
                  <div class="notif-line notif-line-1">
                    <div class="notif-line1-main">
                      <strong class="notif-tithi">${esc(ev.tithiLabel)}</strong>
@@ -832,15 +832,22 @@ function renderYajmanTab() {
     });
   });
   yajmanRoot.querySelectorAll(".yj-card, .js-yj-row").forEach(el => {
+    const openFromEl = () => {
+      const isNotif = el.classList.contains("js-yj-row");
+      openYajmanDetailModal(
+        +el.dataset.yidx,
+        isNotif ? { source: "notification", rel: el.dataset.rel, raw: el.dataset.raw } : { source: "all" }
+      );
+    };
     el.addEventListener("click", e => {
       if (e.target.closest("button")) return;
-      openYajmanDetailModal(+el.dataset.yidx);
+      openFromEl();
     });
     if (el.classList.contains("notif-card")) {
       el.addEventListener("keydown", e => {
         if (e.key === "Enter" || e.key === " ") {
           e.preventDefault();
-          openYajmanDetailModal(+el.dataset.yidx);
+          openFromEl();
         }
       });
     }
@@ -924,9 +931,121 @@ function detailRelGroupsHtml(groups) {
     </div>`).join("")}</div>`;
 }
 
-function openYajmanDetailModal(idx) {
+function detailTithiShortName(no) {
+  if (!no) return "";
+  if (no === 30) return "औंसी";
+  if (no === 15) return "पूर्णिमा";
+  return P.TITHI[no - 1] || "";
+}
+
+function shortTithiRelLabel(rel) {
+  let s = String(rel || "").trim();
+  const paren = s.indexOf("(");
+  if (paren > 0) s = s.slice(0, paren).trim();
+  s = s.replace(/\s*तिथि$/u, "").trim();
+  return s || "तिथि";
+}
+
+function detailPanchangForUp(up, parsedTithi) {
+  if (!up || !up.day) return null;
+  const day = up.day;
+  const pos = P.planetaryPositions(day.sr);
+  const sunRashi = P.RASHI[Math.floor(pos.sun / 30)] || "";
+  const moonRashi = P.RASHI[Math.floor(pos.moon / 30)] || "";
+  const guruRashi = P.RASHI[Math.floor(pos.jupiter / 30)] || "";
+  // श्राद्ध गरिने तिथि नै देखाउने (क्षय तिथिमा सूर्योदयको भिन्न तिथि भए पनि संकल्पको तिथि यही हो)
+  const t0 = day.tithis && day.tithis[0];
+  const tithiNo = parsedTithi && parsedTithi.ok && parsedTithi.dispNo
+    ? parsedTithi.dispNo
+    : (t0 ? t0.dispNo : null);
+  const tithiName = detailTithiShortName(tithiNo);
+  const prefix = up.isAdhika ? "अधिक" : (up.isShukla && up.prefix === "शुद्ध" ? "शुद्ध" : "");
+  const masa = `${prefix ? prefix + " " : ""}${P.LUNAR_MONTH[up.lunarIdx] || ""}`;
+  const paksha = up.isShukla ? "शुक्लपक्ष" : "कृष्णपक्ष";
+  const bara = P.WEEK[day.wd] || "";
+  const fields = [
+    ["सम्वत्सर", up.samvatsara || ""],
+    ["अयन", up.ayana || ""],
+    ["ऋतु", up.ritu || ""],
+    ["मास", masa],
+    ["पक्ष", paksha],
+    ["तिथि", tithiName],
+    ["बार", bara],
+    ["सूर्य राशि", sunRashi],
+    ["चन्द्रमा राशि", moonRashi],
+    ["गुरु राशि", guruRashi]
+  ];
+  return { fields };
+}
+
+function detailPanchangCardHtml(info, o) {
+  o = o || {};
+  const tagsInfo = (o.todayInfos && o.todayInfos.length) ? o.todayInfos : [info];
+  const tagHtml = tagsInfo.map(x => `<span class="rel-tag">${esc(x.tabLabel || shortTithiRelLabel(x.rel))}</span>`).join(" ");
+  const label = info && info.pt && info.pt.ok ? info.pt.label : (info ? info.raw : "");
+  if (!info || !info.panchang) {
+    const reason = info && info.pt && !info.pt.ok && info.pt.reason ? ` (${esc(info.pt.reason)})` : "";
+    return `<div class="detail-panchang-card is-empty">
+      <div class="detail-panchang-meta">${tagHtml} <strong class="detail-panchang-tithi">${esc(label)}</strong></div>
+      <div class="detail-panchang-hint">यो तिथिको श्राद्ध मिति तथा पञ्चाङ्ग गणना गर्न सकिएन${reason}।</div>
+    </div>`;
+  }
+  const up = info.up;
+  const day = up.day;
+  const bs = day.bs;
+  const dateStr = bs
+    ? `${dig(up.year)} ${bs.monthName} ${dig(bs.gate)}, ${P.WEEK[day.wd]}`
+    : `${dig(day.y)}-${dig(day.m)}-${dig(day.d)}`;
+  const fieldsHtml = info.panchang.fields
+    .map(([k, v]) => `<span class="pchang-field"><span class="pchang-k">${esc(k)}:</span> ${esc(v)}</span>`)
+    .join('<span class="pchang-sep">, </span>');
+  return `<div class="detail-panchang-card">
+    <div class="detail-panchang-meta">
+      ${tagHtml}
+      <strong class="detail-panchang-tithi">${esc(label)}</strong>
+      ${o.today ? `<span class="days-pill urgent">आज</span>` : ""}
+      <span class="detail-panchang-date">श्राद्ध दिन: ${esc(dateStr)}</span>
+    </div>
+    <div class="detail-panchang-line">${fieldsHtml}</div>
+  </div>`;
+}
+
+function detailPanchangTopHtml(tithiInfos, opts) {
+  if (!tithiInfos.length) return "";
+  const source = opts && opts.source;
+  if (source === "notification") {
+    let info = null;
+    if (opts && (opts.rel != null || opts.raw != null)) {
+      info = tithiInfos.find(x => x.rel === opts.rel && x.raw === opts.raw) || null;
+    }
+    if (!info) info = tithiInfos[0];
+    return `<section class="detail-panchang" id="detailPanchangSection" aria-label="श्राद्ध पञ्चाङ्ग">
+      <h3 class="detail-block-title">श्राद्ध दिनको पञ्चाङ्ग</h3>
+      ${detailPanchangCardHtml(info, { today: !!(info.up && info.up.daysLeft === 0) })}
+    </section>`;
+  }
+  const todays = tithiInfos.filter(x => x.up && x.up.daysLeft === 0 && x.panchang);
+  if (todays.length) {
+    return `<section class="detail-panchang" id="detailPanchangSection" aria-label="आजको श्राद्ध पञ्चाङ्ग">
+      <h3 class="detail-block-title">आजको श्राद्ध पञ्चाङ्ग</h3>
+      ${detailPanchangCardHtml(todays[0], { today: true, todayInfos: todays })}
+    </section>`;
+  }
+  return `<section class="detail-panchang" id="detailPanchangSection" aria-label="श्राद्ध पञ्चाङ्ग">
+    <h3 class="detail-block-title">श्राद्ध दिनको पञ्चाङ्ग</h3>
+    <div class="detail-panchang-tabs" role="tablist" aria-label="तिथि छान्नुहोस्">
+      ${tithiInfos.map((info, i) => `<button type="button" class="detail-pchang-tab" role="tab" aria-selected="false" data-pchang-idx="${i}">${esc(info.tabLabel || shortTithiRelLabel(info.rel))}</button>`).join("")}
+    </div>
+    <div class="detail-pchang-panel" id="detailPanchangPanel" role="tabpanel">
+      <div class="detail-panchang-hint">माथिको बटनबाट तिथि छान्दा त्यसको श्राद्ध दिनको पञ्चाङ्ग देखिनेछ।</div>
+    </div>
+  </section>`;
+}
+
+function openYajmanDetailModal(idx, opts) {
   const entry = yajmanList[idx];
   if (!entry || !detailModalEl) return;
+  opts = opts || {};
   activeDetailIdx = idx;
   syncAppViewport();
   const view = FAM ? FAM.buildFamilyView(entry) : {
@@ -947,15 +1066,33 @@ function openYajmanDetailModal(idx) {
 
   const today = new Date();
   const tithis = extractEntryTithis(entry);
-  const tithiHtml = tithis.length
-    ? tithis.map(it => {
-        const pt = P.parseTithiText(it.raw);
-        const up = pt.ok ? P.nextUpcomingShraddha(pt, today) : null;
+  const tithiInfos = tithis.map(it => {
+    const pt = P.parseTithiText(it.raw);
+    const up = pt.ok ? P.nextUpcomingShraddha(pt, today) : null;
+    const panchang = up ? detailPanchangForUp(up, pt) : null;
+    return { ...it, pt, up, panchang };
+  });
+  const relCounts = {};
+  tithiInfos.forEach(info => {
+    info.shortRel = shortTithiRelLabel(info.rel);
+    relCounts[info.shortRel] = (relCounts[info.shortRel] || 0) + 1;
+  });
+  tithiInfos.forEach(info => {
+    info.tabLabel = info.shortRel;
+    if (relCounts[info.shortRel] > 1 && info.pt && info.pt.ok) {
+      info.tabLabel = `${info.shortRel} (${detailTithiShortName(info.pt.dispNo)})`;
+    }
+  });
+  const panchangTopHtml = detailPanchangTopHtml(tithiInfos, opts);
+  const tithiHtml = tithiInfos.length
+    ? tithiInfos.map(info => {
+        const pt = info.pt;
+        const up = info.up;
         const whenStr = up
           ? `${daysBadgeHtml(up.daysLeft)} <span class="detail-tithi-date">${dig(up.year)} ${up.day.bs.monthName} ${dig(up.day.bs.gate)}, ${P.WEEK[up.day.wd]}</span>`
           : `<span class="days-pill warn">अपूर्ण (${esc(pt.reason || "?")})</span>`;
         return `<div class="yj-tithi-item detail-tithi-item">
-          <div class="detail-tithi-name"><span class="rel-tag">${esc(it.rel)}</span> <strong>${esc(pt.ok ? pt.label : it.raw)}</strong></div>
+          <div class="detail-tithi-name"><span class="rel-tag">${esc(info.rel)}</span> <strong>${esc(pt.ok ? pt.label : info.raw)}</strong></div>
           <div class="detail-tithi-when">${whenStr}</div>
         </div>`;
       }).join("")
@@ -985,6 +1122,8 @@ function openYajmanDetailModal(idx) {
     </section>`;
 
   detailModalBody.innerHTML = `
+    ${panchangTopHtml}
+
     <header class="detail-hero">
       <div class="detail-hero-line detail-hero-id">
         <h2 class="detail-name">${esc(view.name)}</h2>
@@ -1017,6 +1156,27 @@ function openYajmanDetailModal(idx) {
   `;
   detailModalEl.hidden = false;
   document.body.classList.add("modal-open");
+
+  // सबै यजमान बाट खोल्दा (आज कुनै तिथि नपरेको अवस्थामा) तिथि-बटन क्लिक गरेपछि त्यसको पञ्चाङ्ग देखाउने
+  detailModalBody.querySelectorAll(".detail-pchang-tab").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const idxTab = +btn.dataset.pchangIdx;
+      const chosen = tithiInfos[idxTab];
+      if (!chosen) return;
+      detailModalBody.querySelectorAll(".detail-pchang-tab").forEach(b => {
+        const active = b === btn;
+        b.classList.toggle("active", active);
+        b.setAttribute("aria-selected", active ? "true" : "false");
+      });
+      const panel = detailModalBody.querySelector("#detailPanchangPanel");
+      if (panel) {
+        panel.innerHTML = detailPanchangCardHtml(chosen, {
+          today: !!(chosen.up && chosen.up.daysLeft === 0)
+        });
+      }
+    });
+  });
+
   detailModalEl.scrollTop = 0;
   const sheet = detailModalEl.querySelector(".detail-sheet");
   if (sheet) sheet.scrollTop = 0;

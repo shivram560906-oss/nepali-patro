@@ -618,7 +618,7 @@
 
       return {
         year: Y, shakaYear, nepalSamvat, samvatsara, ayana, ritu, enRange,
-        pakshaTitle, isShukla: pk.isShukla, isAdhika: pk.isAdhika, lunarIdx: pk.lunarIdx,
+        pakshaTitle, prefix, isShukla: pk.isShukla, isAdhika: pk.isAdhika, lunarIdx: pk.lunarIdx,
         rows, posStart, posMid, posEnd, transits
       };
     });
@@ -783,7 +783,14 @@
           gpText: picked.gpText,
           ruleNote: picked.ruleNote,
           pakshaTitle: picked.day.pakshaTitle,
-          year: picked.day.year
+          year: picked.day.year,
+          samvatsara: pk.samvatsara,
+          ayana: pk.ayana,
+          ritu: pk.ritu,
+          lunarIdx: pk.lunarIdx,
+          isShukla: pk.isShukla,
+          isAdhika: pk.isAdhika,
+          prefix: pk.prefix
         };
       }
     }
