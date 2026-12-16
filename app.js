@@ -1480,13 +1480,15 @@ yajmanForm.addEventListener("submit", e => {
     const rel = row.querySelector(".tr-rel").value;
     const raw = row.querySelector(".tr-raw").value.trim();
     if (!raw) return;
-    if ((rel === "पिता तिथि" || rel === "पति तिथि") && !pitaSet) {
+    if (rel === "पिता तिथि" && !pitaSet) {
       base["पिता तिथि"] = raw;
       pitaSet = true;
     } else if (rel === "माता तिथि" && !mataSet) {
       base["माता तिथि"] = raw;
       mataSet = true;
     } else {
+      // पति तिथि, पत्नी तिथि, हजुरबुवा/हजुरआमा, अन्य — लेबल सहित अतिरिक्त तिथिमा राख्ने
+      // (पहिले "पति तिथि" पनि "पिता तिथि" मै पस्दा सम्बन्ध हराउने समस्या थियो)
       extras.push({ label: rel, tithi: raw });
     }
   });
