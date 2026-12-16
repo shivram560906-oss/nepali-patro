@@ -954,8 +954,10 @@ mark.hl{background:#fff176;color:#000;padding:0 2px;border-radius:2px}
   .re-actions{width:100%;display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
   .re-actions .btn-mini{width:100%}
   .simple-tithi-row{grid-template-columns:1fr;gap:2px;padding:8px 0}
-  .lineage-row{grid-template-columns:1fr;gap:6px}
-  .lineage-cell{padding:8px}
+  .lineage-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px}
+  .lineage-cell{grid-template-columns:1fr;gap:1px;padding:7px}
+  .lineage-name{font-size:.88rem}
+  .lineage-gotra{text-align:left;font-size:.72rem}
   .detail-extra-row{grid-template-columns:1fr;gap:2px;padding:8px 0}
 }
 @media (max-width:480px){
