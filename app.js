@@ -86,6 +86,23 @@ const notifBanner = document.getElementById("notifBanner");
 const allowNotifBtn = document.getElementById("allowNotifBtn");
 const dismissNotifBtn = document.getElementById("dismissNotifBtn");
 
+// मोबाइलमा एड्रेसबार/किबोर्डले देखिने क्षेत्र साँघुरो हुँदा पनि मोडलको हेडर/फुटर नकटियोस्
+function syncAppViewport() {
+  const vv = window.visualViewport;
+  const h = vv && vv.height ? vv.height : window.innerHeight;
+  const top = vv && typeof vv.offsetTop === "number" ? vv.offsetTop : 0;
+  const rootStyle = document.documentElement.style;
+  rootStyle.setProperty("--app-vvh", Math.round(h) + "px");
+  rootStyle.setProperty("--app-vvtop", Math.round(top) + "px");
+}
+syncAppViewport();
+window.addEventListener("resize", syncAppViewport);
+window.addEventListener("orientationchange", () => setTimeout(syncAppViewport, 150));
+if (window.visualViewport) {
+  window.visualViewport.addEventListener("resize", syncAppViewport);
+  window.visualViewport.addEventListener("scroll", syncAppViewport);
+}
+
 // ================== १. पात्रो खण्ड ==================
 for (let y = 2000; y <= 2200; y++) {
   const o = document.createElement("option");
@@ -911,6 +928,7 @@ function openYajmanDetailModal(idx) {
   const entry = yajmanList[idx];
   if (!entry || !detailModalEl) return;
   activeDetailIdx = idx;
+  syncAppViewport();
   const view = FAM ? FAM.buildFamilyView(entry) : {
     name: entry["नाम"] || "नाम नभएको",
     gotra: entry["गोत्र१"] || "",
@@ -1086,6 +1104,7 @@ function openYajmanModal(idx) {
     addTithiEditorRow("पिता तिथि", "");
     if (deleteModalBtn) deleteModalBtn.hidden = true;
   }
+  syncAppViewport();
   modalEl.hidden = false;
   document.body.classList.add("modal-open");
   const dialog = modalEl.querySelector(".modal-dialog");
