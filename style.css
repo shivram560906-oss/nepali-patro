@@ -1,0 +1,845 @@
+/* हिमाल पञ्चाङ्गम् — आधुनिक ४-विकल्प मुख्य इन्टरफेस र परम्परागत छपाइ फर्मेट */
+:root{
+  --bg:#efe9de;
+  --surface:#ffffff;
+  --paper:#fffdf7;
+  --fg:#181512;
+  --muted:#4a433a;
+  --line:#111111;
+  --head:#7c1919;
+  --head-dark:#5b1010;
+  --head-fg:#ffffff;
+  --accent:#f5efe3;
+  --sank:#ffe6bd;
+  --today:#ffeb3b;
+  --today-fg:#000000;
+  --flag:#8b1e1e;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#16120e;
+    --surface:#211b16;
+    --paper:#fffdf7;
+    --fg:#f0e6d6;
+    --muted:#c9baa4;
+    --line:#111111;
+    --head:#7c1919;
+    --head-dark:#5b1010;
+    --head-fg:#ffffff;
+    --accent:#f5efe3;
+    --sank:#ffe6bd;
+    --today:#ffeb3b;
+    --today-fg:#000000;
+    --flag:#8b1e1e;
+  }
+}
+*{box-sizing:border-box}
+[hidden]{display:none !important}
+html{font-size:15px}
+button{touch-action:manipulation}
+body.modal-open{overflow:hidden}
+.sr-only{position:absolute !important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--fg);
+  font-family:"Noto Serif Devanagari","Noto Sans Devanagari","Kokila","Mangal",serif;
+  line-height:1.45;
+  -webkit-font-smoothing:antialiased;
+}
+.container{max-width:1400px;margin:0 auto;padding:12px;overflow-x:clip}
+
+/* शीर्ष मुख्य इन्टरफेस र ४-विकल्प हब */
+.patro-header{
+  background:linear-gradient(135deg, var(--head), var(--head-dark));
+  color:var(--head-fg);
+  padding:16px 20px;
+  border-radius:12px 12px 0 0;
+  font-family:"Noto Sans Devanagari",sans-serif;
+  box-shadow:0 4px 16px rgba(0,0,0,.15);
+}
+.brand-bar{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:12px;
+  margin-bottom:14px;
+}
+.brand-title{display:flex;align-items:center;gap:12px}
+.brand-om{
+  display:flex;align-items:center;justify-content:center;
+  width:44px;height:44px;border-radius:50%;
+  background:rgba(255,224,178,.18);border:1.5px solid #ffe0b2;
+  color:#ffe0b2;font-size:1.45rem;font-weight:800;flex-shrink:0;
+}
+.patro-header h1{margin:0 0 2px;font-size:1.55rem;font-weight:800;letter-spacing:.3px}
+.patro-header .subtitle{color:#f5e6cf;font-size:.88rem}
+.today-pill{
+  background:rgba(255,255,255,.14);
+  border:1px solid rgba(255,224,178,.45);
+  color:#fff8e7;
+  padding:6px 14px;
+  border-radius:999px;
+  font-size:.86rem;
+  font-weight:700;
+}
+
+.main-hub{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:10px;
+}
+.hub-card{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  text-align:left;
+  padding:11px 14px;
+  border-radius:10px;
+  border:1.5px solid rgba(255,255,255,.25);
+  background:rgba(0,0,0,.22);
+  color:#ffffff;
+  font:inherit;
+  cursor:pointer;
+  transition:transform .12s, background .15s, border-color .15s, box-shadow .15s;
+}
+.hub-card:hover{
+  background:rgba(255,255,255,.16);
+  transform:translateY(-1px);
+}
+.hub-card.active{
+  background:#fff8eb;
+  color:#5c1111;
+  border-color:#ffe0b2;
+  box-shadow:0 4px 12px rgba(0,0,0,.2);
+}
+.hub-icon{font-size:1.5rem;line-height:1;flex-shrink:0}
+.hub-text{display:flex;flex-direction:column;min-width:0}
+.hub-text strong{font-size:1rem;font-weight:800;display:flex;align-items:center;gap:6px}
+.hub-text small{font-size:.78rem;opacity:.88;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hub-card.active .hub-text small{color:#6d3b2b}
+.tab-badge{
+  display:inline-block;
+  background:#d32f2f;
+  color:#fff;
+  border-radius:999px;
+  padding:1px 7px;
+  font-size:.74rem;
+  font-weight:800;
+}
+
+.patro-main{
+  padding:16px;
+  background:var(--surface);
+  border:1px solid #c5b49a;
+  border-top:none;
+  border-radius:0 0 12px 12px;
+  min-height:460px;
+  box-shadow:0 4px 16px rgba(0,0,0,.08);
+}
+
+/* पात्रो टूलबार (केवल पात्रो ट्याब भित्र) */
+.patro-toolbar{
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+  align-items:flex-end;
+  justify-content:space-between;
+  background:var(--paper);
+  color:#111;
+  border:1px solid #cbb99e;
+  border-radius:8px;
+  padding:10px 14px;
+  margin-bottom:14px;
+  font-family:"Noto Sans Devanagari",sans-serif;
+}
+.patro-toolbar label{
+  display:flex;flex-direction:column;gap:3px;font-weight:700;font-size:.82rem;color:#5c1111;
+  min-width:0;max-width:100%;
+}
+.patro-toolbar select{
+  font:inherit;padding:7px 11px;border-radius:6px;border:1px solid #a8957a;
+  background:#fff;color:#111;font-weight:700;font-size:.9rem;cursor:pointer;
+  width:100%;max-width:100%;min-width:0;text-overflow:ellipsis;
+}
+.patro-toolbar-btns{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto}
+.patro-toolbar-btns button{
+  font:inherit;padding:8px 14px;border-radius:6px;border:1px solid #c5b49a;
+  background:#f4ece0;color:#4a1111;font-weight:700;font-size:.88rem;cursor:pointer;
+}
+.patro-toolbar-btns button:hover{background:#ffe0b2}
+.patro-toolbar-btns .btn-print{background:#7c1919;color:#fff;border-color:#7c1919}
+.patro-toolbar-btns .btn-print:hover{background:#5b1010}
+
+/* हिमाल पञ्चाङ्गम् मुद्रण पाना */
+.himal-sheet{
+  background:var(--paper);
+  color:#000000;
+  border:2px solid #000000;
+  outline:1px solid #000000;
+  outline-offset:3px;
+  padding:10px 12px 8px;
+  margin:8px 0 28px;
+  box-shadow:0 3px 14px rgba(0,0,0,.12);
+}
+.himal-banner{
+  text-align:center;
+  font-size:1rem;
+  font-weight:800;
+  border:1.5px solid #000000;
+  background:#f7f1e3;
+  padding:5px 8px;
+  margin-bottom:6px;
+  color:#000000;
+}
+.himal-banner .paksha-hl{
+  background:#111111;
+  color:#ffffff;
+  padding:1px 7px;
+  margin:0 3px;
+  border-radius:2px;
+}
+.himal-wrap,.wrap{-webkit-overflow-scrolling:touch}
+.himal-wrap{overflow-x:auto}
+.mobile-scroll-hint{
+  display:none;
+  text-align:center;
+  font-size:.76rem;
+  font-weight:700;
+  color:#7c1919;
+  background:#f5efe3;
+  border:1px dashed #c5b49a;
+  border-radius:4px;
+  padding:3px 8px;
+  margin-bottom:5px;
+  font-family:"Noto Sans Devanagari",sans-serif;
+}
+table.himal-table{
+  width:100%;
+  min-width:1120px;
+  border-collapse:collapse;
+  font-size:.82rem;
+  color:#000000;
+  background:#ffffff;
+}
+table.himal-table th, table.himal-table td{
+  border:1px solid #000000;
+  padding:3px 4px;
+  text-align:center;
+  vertical-align:middle;
+  font-weight:600;
+  line-height:1.25;
+}
+table.himal-table th{
+  background:#ede4d0;
+  font-weight:800;
+  font-size:.8rem;
+  white-space:nowrap;
+}
+table.himal-table td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+table.himal-table td.vrata{
+  text-align:left;
+  white-space:normal;
+  min-width:210px;
+  font-size:.79rem;
+  line-height:1.3;
+}
+table.himal-table td.sanchar{
+  vertical-align:top;
+  text-align:left;
+  white-space:normal;
+  width:155px;
+  font-size:.77rem;
+  line-height:1.42;
+  background:#faf6ec;
+  padding:6px;
+}
+table.himal-table tr:nth-child(even) td:not(.sanchar){background:#faf7f0}
+table.himal-table tr.sank td:not(.sanchar){background:#ffe6bd;font-weight:800}
+table.himal-table tr.today td:not(.sanchar){
+  background:#ffeb3b;
+  color:#000000;
+  font-weight:800;
+  box-shadow:inset 0 2px 0 #d84315, inset 0 -2px 0 #d84315;
+}
+.dual-cell{display:flex;flex-direction:column;gap:1px}
+.dual-cell span:first-child{border-bottom:1px dotted #555;padding-bottom:1px}
+.m-flag{font-size:.7rem;font-weight:800;color:#8b1e1e;display:inline-block;margin-right:2px}
+.ov-sig{font-weight:800;color:#111111;cursor:help;font-size:.86em}
+.ov-box{
+  border:1px solid #000000;
+  background:#faf6ec;
+  padding:5px 8px;
+  margin-top:6px;
+  font-size:.76rem;
+  line-height:1.42;
+}
+.ov-list{display:block}
+.ov-list em{font-style:normal;color:#555;font-size:.92em}
+
+.himal-bottom{
+  display:grid;
+  grid-template-columns:1.15fr 1fr .85fr 1fr;
+  gap:6px;
+  margin-top:6px;
+  align-items:stretch;
+}
+.himal-box{
+  border:1px solid #000000;
+  padding:6px 8px;
+  font-size:.76rem;
+  line-height:1.38;
+  background:#ffffff;
+}
+.himal-box-title{
+  font-weight:800;
+  text-align:center;
+  border-bottom:1px solid #000000;
+  padding-bottom:2px;
+  margin-bottom:4px;
+  background:#ede4d0;
+}
+.graha-tbl{width:100%;border-collapse:collapse;font-size:.75rem}
+.graha-tbl th,.graha-tbl td{border:1px solid #000000;padding:2px 4px;text-align:center;font-weight:600}
+.graha-tbl th{background:#ede4d0;font-weight:800}
+.kundali-wrap{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  border:1px solid #000000;padding:4px;background:#ffffff;
+}
+.kundali-svg{width:100%;max-width:210px;height:auto;display:block}
+.himal-page-foot{text-align:center;margin-top:6px;font-weight:800;font-size:.88rem;letter-spacing:.4px}
+.himal-page-foot .pg-badge{
+  display:inline-block;background:#111111;color:#ffffff;border-radius:50%;min-width:24px;padding:1px 6px;margin:0 4px;
+}
+
+/* सरल मासिक तालिका भ्यू */
+.simple-title{color:var(--fg);margin:14px 0 8px;font-family:"Noto Sans Devanagari",sans-serif}
+.wrap{overflow-x:auto;border:1px solid #333;border-radius:6px;margin-bottom:24px}
+table.simple-table{border-collapse:collapse;width:100%;min-width:950px;font-size:.96rem;background:#ffffff;color:#000000}
+table.simple-table th, table.simple-table td{
+  border:1px solid #333333;padding:8px 9px;text-align:center;white-space:nowrap;font-weight:700;color:#000000;
+}
+table.simple-table th{background:var(--head);color:#ffffff;font-weight:800;position:sticky;top:0}
+table.simple-table tr:nth-child(even) td{background:#f5ebe0}
+table.simple-table tr.sank td{background:#ffe0b2;font-weight:800}
+table.simple-table td.end{color:#333333;font-size:.9rem;font-weight:600}
+table.simple-table td.flag{color:#8b1e1e;font-weight:800}
+table.simple-table tr.today td{background:#ffeb3b;color:#000000;font-weight:900;outline:2px solid #f57c00;outline-offset:-2px}
+table.simple-table tr.today td.end, table.simple-table tr.today td.flag{color:#000000}
+
+/* यजमान सूची र गोत्रावली साझा शैली */
+.yj-wrap{font-family:"Noto Sans Devanagari",sans-serif;color:var(--fg)}
+.yj-stats{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(160px,1fr));
+  gap:10px;
+  margin-bottom:14px;
+}
+.yj-stat{
+  background:var(--paper);color:#111;border:1.5px solid #cbb99e;border-radius:10px;padding:10px 14px;
+}
+.yj-stat .num{font-size:1.5rem;font-weight:800;color:#7c1919;line-height:1.1}
+.yj-stat .lbl{font-size:.82rem;color:#4a433a;font-weight:700;margin-top:3px}
+.yj-toolbar{
+  display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;
+  background:var(--paper);color:#111;border:1px solid #cbb99e;border-radius:10px;
+  padding:10px 12px;margin-bottom:14px;
+}
+.yj-toolbar-left,.yj-toolbar-right{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.yj-toolbar input,.yj-toolbar select{
+  font:inherit;padding:7px 10px;border:1px solid #999;border-radius:6px;background:#fff;color:#111;font-size:.9rem;
+}
+.btn-primary,.btn-secondary,.btn-ghost,.btn-danger,.btn-mini,.btn-save-green,.btn-edit-amber,.btn-del-red{
+  font:inherit;border-radius:8px;padding:9px 15px;cursor:pointer;font-weight:700;font-size:.9rem;border:1px solid transparent;
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;line-height:1.25;text-align:center;
+  transition:background .15s,border-color .15s,box-shadow .15s,transform .08s;
+  -webkit-tap-highlight-color:transparent;
+}
+.btn-primary:focus-visible,.btn-secondary:focus-visible,.btn-ghost:focus-visible,.btn-danger:focus-visible,
+.btn-mini:focus-visible,.btn-save-green:focus-visible,.btn-edit-amber:focus-visible,.btn-del-red:focus-visible,
+.icon-btn:focus-visible,.subtab-btn:focus-visible,.hub-card:focus-visible,.patro-toolbar-btns button:focus-visible,
+.btn-head-delete:focus-visible{
+  outline:3px solid #f0b429;outline-offset:2px;
+}
+.btn-primary{background:#7c1919;color:#fff;border-color:#7c1919}
+.btn-primary:hover{background:#5e1212;border-color:#5e1212}
+.btn-secondary{background:#ffe0b2;color:#5c1111;border-color:#d8b37c}
+.btn-secondary:hover{background:#ffd399}
+.btn-ghost{background:#f3efe7;color:#222;border-color:#bbb}
+.btn-ghost:hover{background:#ece5d8}
+.btn-danger{background:#ffebee;color:#b71c1c;border-color:#ef9a9a}
+.btn-danger:hover{background:#ffdde1}
+.btn-mini{padding:6px 11px;font-size:.82rem;min-height:32px;background:#f5efe3;color:#333;border:1px solid #c5b49a;border-radius:7px}
+.btn-mini:hover{background:#ffe0b2}
+.btn-mini.btn-danger{background:#ffebee;color:#b71c1c;border-color:#ef9a9a}
+.btn-mini.btn-danger:hover{background:#ffdde1}
+.btn-save-green{background:#2e7d32;color:#fff;border-color:#2e7d32;width:100%;font-size:.98rem;padding:10px}
+.btn-save-green:hover{background:#1b5e20}
+.btn-edit-amber{background:#fb8c00;color:#fff;border-color:#fb8c00}
+.btn-edit-amber:hover{background:#ef6c00}
+.btn-del-red{background:#e53935;color:#fff;border-color:#e53935}
+.btn-del-red:hover{background:#c62828}
+button:disabled{opacity:.45;cursor:not-allowed}
+
+.yj-subtabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.subtab-btn{
+  font:inherit;padding:7px 14px;border-radius:8px;border:1.5px solid #cbb99e;
+  background:var(--paper);color:#222;font-weight:700;cursor:pointer;
+}
+.subtab-btn.active{background:#7c1919;color:#fff;border-color:#7c1919}
+
+.notif-table-wrap{overflow-x:auto;border:1px solid #cbb99e;border-radius:10px;background:#fff}
+
+/* आगामी तिथि सूचना कार्ड — ठ्याक्कै ३ लाइन */
+.notif-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,470px),1fr));gap:12px}
+.notif-card{
+  background:linear-gradient(180deg,#fffdf8 0%,#fff8ec 100%);
+  border:1px solid #cdbb9d;border-left:5px solid #7c1919;border-radius:12px;
+  padding:12px 14px;display:flex;flex-direction:column;gap:5px;min-width:0;
+  cursor:pointer;box-shadow:0 2px 8px rgba(70,40,10,.07);
+  transition:border-color .15s,box-shadow .15s,transform .12s;
+}
+.notif-card:hover{border-color:#7c1919;box-shadow:0 6px 18px rgba(124,25,25,.15);transform:translateY(-1px)}
+.notif-card:active{transform:translateY(0)}
+.notif-card:focus-visible{outline:3px solid #f0b429;outline-offset:2px}
+.notif-line{min-width:0}
+.notif-line-1{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.notif-line1-main{display:flex;flex-wrap:nowrap;align-items:baseline;gap:0 8px;flex:1 1 0;min-width:0;overflow:hidden}
+.notif-tithi{font-size:.98rem;font-weight:800;color:#5c1111;line-height:1.35;flex:0 0 auto;white-space:nowrap}
+.notif-date{font-size:.78rem;color:#574a3c;font-weight:700;flex:0 0 auto;white-space:nowrap}
+.notif-days{flex:0 0 auto;line-height:1}
+.notif-days .days-pill{font-size:.78rem;padding:4px 10px}
+.notif-line-2{display:flex;align-items:center;gap:6px;font-size:1.06rem;font-weight:800;color:#1c1610;line-height:1.4}
+.notif-name{overflow-wrap:anywhere}
+.notif-line-3{display:flex;align-items:center;flex-wrap:wrap;gap:6px;font-size:.84rem;color:#4a4137;line-height:1.4}
+.notif-rel-prefix{font-size:.76rem;color:#6b5d4d;font-weight:600}
+.notif-line-3 .rel-tag{font-size:.8rem;padding:2px 8px}
+
+table.yj-table{width:100%;border-collapse:collapse;font-size:.88rem;color:#111;min-width:820px}
+table.yj-table th,table.yj-table td{border-bottom:1px solid #e4dccb;padding:9px 11px;text-align:left;vertical-align:top}
+table.yj-table th{background:#f3ead9;color:#3d1010;font-weight:800;white-space:nowrap}
+table.yj-table tbody tr:hover td{background:#fcf8ef}
+table.yj-table tbody tr.selected-row td{background:#ffe8c2}
+
+.days-pill{display:inline-block;padding:3px 9px;border-radius:999px;font-weight:800;font-size:.82rem;white-space:nowrap}
+.days-pill.urgent{background:#d32f2f;color:#fff}
+.days-pill.soon{background:#f57c00;color:#fff}
+.days-pill.near{background:#ffe0b2;color:#5c1111;border:1px solid #e0a96d}
+.days-pill.later{background:#efebe2;color:#333}
+.days-pill.warn{background:#ffebee;color:#b71c1c;border:1px solid #ef9a9a}
+.rule-note{font-size:.78rem;color:#555;margin-top:2px}
+.rel-tag{display:inline-block;background:#ede4d0;color:#3d1010;padding:1px 7px;border-radius:4px;font-size:.78rem;font-weight:700}
+
+.yj-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px}
+.yj-card{
+  background:var(--paper);color:#111;border:1px solid #cbb99e;border-radius:10px;padding:12px 14px;
+  display:flex;flex-direction:column;gap:8px;
+}
+.yj-card-head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.yj-card-name{font-size:1.05rem;font-weight:800;color:#5c1111}
+.yj-card-meta{font-size:.83rem;color:#444}
+.yj-tithi-item{
+  background:#ffffff;border:1px solid #dfd4bf;border-radius:6px;padding:6px 8px;font-size:.84rem;
+  display:flex;justify-content:space-between;align-items:center;gap:8px;
+}
+.yj-card-foot{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-top:auto;padding-top:4px;border-top:1px dashed #d5c8b2}
+
+/* गोत्रावली विशेष कार्ड र तालिका */
+.gotra-form-card{
+  background:var(--paper);color:#111;border:1.5px solid #cbb99e;border-radius:10px;
+  padding:14px;margin-bottom:14px;
+}
+.gotra-form-grid{
+  display:grid;grid-template-columns:240px 1fr;gap:10px;margin-bottom:10px;
+}
+.gotra-form-grid label{display:flex;flex-direction:column;gap:4px;font-size:.86rem;font-weight:700;color:#333}
+.gotra-form-grid input,.gotra-search-row input{
+  font:inherit;padding:8px 10px;border:1px solid #a8957a;border-radius:6px;background:#fff;color:#111;font-weight:600;
+}
+.gotra-search-row{
+  display:grid;grid-template-columns:1fr 1fr auto;gap:10px;align-items:end;
+  background:var(--paper);color:#111;border:1px solid #cbb99e;border-radius:10px;
+  padding:10px 14px;margin-bottom:12px;
+}
+.gotra-search-row label{display:flex;flex-direction:column;gap:4px;font-size:.84rem;font-weight:700;color:#444}
+.gotra-bottom-actions{
+  display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px;
+}
+.thar-chip-link{
+  display:inline-flex;align-items:center;justify-content:center;background:#f3ead9;color:#5c1111;border:1px solid #d5c5ab;
+  border-radius:999px;padding:3px 10px;min-height:28px;font:inherit;font-size:.78rem;font-weight:700;cursor:pointer;
+}
+.thar-chip-link:hover{background:#ffe0b2}
+mark.hl{background:#fff176;color:#000;padding:0 2px;border-radius:2px}
+
+/* मोडल (थप/सम्पादन) — हेडर र फुटर सधैं दृश्यमान, बीचको भाग मात्र स्क्रोल */
+.modal-backdrop{
+  position:fixed;inset:0;background:rgba(0,0,0,.55);
+  display:flex;align-items:center;justify-content:center;padding:16px;z-index:1000;
+}
+.modal-dialog{
+  background:#fffdf8;color:#111;border-radius:12px;width:100%;max-width:780px;
+  max-height:min(92vh,900px);overflow:hidden;box-shadow:0 14px 36px rgba(0,0,0,.32);
+  font-family:"Noto Sans Devanagari",sans-serif;
+  display:flex;flex-direction:column;min-height:0;
+}
+.modal-head{
+  display:flex;justify-content:space-between;align-items:center;gap:10px;
+  background:linear-gradient(135deg,#7c1919,#5b1010);color:#fff;padding:12px 16px;
+  flex-shrink:0;min-width:0;
+}
+.modal-head h2{margin:0;font-size:1.12rem;min-width:0;overflow-wrap:anywhere;line-height:1.3}
+.modal-head-actions{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.icon-btn{
+  background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.35);color:#fff;
+  font-size:1.05rem;cursor:pointer;padding:0;border-radius:8px;min-width:38px;min-height:38px;
+  display:inline-flex;align-items:center;justify-content:center;line-height:1;
+  -webkit-tap-highlight-color:transparent;
+}
+.icon-btn:hover{background:rgba(255,255,255,.24)}
+.btn-head-delete{
+  background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.55);
+  font:inherit;font-weight:700;font-size:.82rem;border-radius:8px;padding:6px 10px;
+  cursor:pointer;display:inline-flex;align-items:center;gap:5px;white-space:nowrap;min-height:38px;
+  -webkit-tap-highlight-color:transparent;line-height:1.2;
+}
+.btn-head-delete:hover{background:#c62828;border-color:#ffcdd2}
+.btn-head-delete:active{background:#b71c1c}
+.modal-form{display:flex;flex-direction:column;min-height:0;flex:1 1 auto}
+.modal-body{padding:16px;display:flex;flex-direction:column;gap:14px;overflow-y:auto;flex:1 1 auto;min-height:0;-webkit-overflow-scrolling:touch}
+.form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.form-grid label{display:flex;flex-direction:column;gap:4px;font-size:.85rem;font-weight:700;color:#333;min-width:0}
+.form-grid input,.tithi-edit-row input,.tithi-edit-row select{
+  font:inherit;padding:8px 9px;border:1px solid #aaa;border-radius:6px;background:#fff;color:#111;font-weight:600;min-width:0;
+}
+.full-span{grid-column:1 / -1}
+.tithi-editor-section{border:1px solid #d5c8b2;border-radius:8px;padding:10px 12px;background:#faf6ec}
+.section-row{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+.section-row h3{margin:0;font-size:.95rem;color:#5c1111;min-width:0}
+.tithi-edit-row{display:grid;grid-template-columns:130px 1fr 1fr 1fr 1.2fr auto;gap:6px;align-items:center;margin-bottom:8px}
+.family-details summary{cursor:pointer;font-weight:700;color:#5c1111;margin-bottom:8px}
+.modal-foot{
+  display:flex;justify-content:flex-end;align-items:center;gap:10px;padding:12px 16px;
+  border-top:1px solid #e0d5c3;flex-wrap:wrap;flex-shrink:0;background:#fffdf8;
+}
+.modal-foot-right{display:flex;gap:10px;margin-left:auto}
+.yj-card,.js-yj-row{cursor:pointer}
+.yj-card:hover{border-color:#7c1919;box-shadow:0 3px 10px rgba(124,25,25,.12)}
+
+/* यजमान विवरण पूरा पृष्ठ (दुई-स्तम्भ पारिवारिक दृश्य) */
+.detail-backdrop{align-items:stretch;justify-content:stretch;padding:0;background:rgba(20,10,5,.55)}
+.detail-sheet{
+  width:100%;height:100%;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
+  background:linear-gradient(180deg,#fbf7ef 0%,#f4ecdc 100%);color:#1c1610;
+  font-family:"Noto Sans Devanagari",sans-serif;
+}
+.detail-topbar{
+  position:sticky;top:0;z-index:6;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;
+  padding:10px clamp(12px,3vw,28px);background:linear-gradient(135deg,#7c1919,#5b1010);color:#fff;
+  box-shadow:0 2px 12px rgba(0,0,0,.24);
+}
+.detail-topbar-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.detail-topbar .btn-ghost{background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.4)}
+.detail-topbar .btn-ghost:hover{background:rgba(255,255,255,.24)}
+.detail-topbar .btn-edit-amber{border-color:#ffb74d;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+.detail-back-btn{font-weight:800}
+.detail-body{max-width:1180px;margin:0 auto;padding:clamp(14px,2.5vw,28px);display:flex;flex-direction:column;gap:18px}
+.detail-hero{
+  background:linear-gradient(135deg,#5c1111 0%,#7c1919 58%,#8f2a1f 100%);color:#fff;
+  border-radius:16px;padding:clamp(16px,2.6vw,26px);box-shadow:0 8px 22px rgba(92,17,17,.22);
+}
+.detail-hero-line{display:flex;align-items:center;flex-wrap:wrap;gap:6px 14px}
+.detail-hero-id{justify-content:flex-start}
+.detail-name{margin:0;font-family:"Noto Serif Devanagari",serif;font-size:clamp(1.35rem,3vw,2rem);line-height:1.3;font-weight:800;overflow-wrap:anywhere}
+.detail-gotra{
+  font-size:.86rem;font-weight:700;letter-spacing:.045em;background:rgba(255,224,178,.16);
+  border:1px solid rgba(255,224,178,.55);color:#ffe6c2;border-radius:999px;padding:4px 12px;white-space:nowrap;
+}
+.detail-hero-contact{margin-top:10px;font-size:.9rem;color:#f7e8d4;gap:6px 22px}
+.detail-contact-item{display:inline-flex;align-items:baseline;gap:7px;min-width:0;flex-wrap:wrap}
+.detail-contact-label{font-size:.76rem;font-weight:700;color:#ffd9a8;letter-spacing:.03em}
+.detail-contact-item strong{font-weight:700;color:#fff;overflow-wrap:anywhere}
+.detail-body-inner{display:flex;flex-direction:column;gap:18px}
+.detail-block-title{
+  margin:0 0 10px;font-size:1.05rem;color:#5c1111;font-family:"Noto Serif Devanagari",serif;
+  font-weight:800;display:flex;align-items:center;gap:8px;line-height:1.35;
+}
+.detail-block-title::before{content:"";width:4px;height:1.05em;border-radius:2px;background:#c48a2c;display:inline-block;flex-shrink:0}
+.detail-tithi-section,.detail-rel-section,.detail-family{
+  background:#fffdf8;border:1px solid #d8c8ad;border-radius:14px;padding:clamp(12px,2vw,20px);
+  box-shadow:0 2px 10px rgba(60,35,10,.06);
+}
+.detail-family{display:flex;flex-direction:column;gap:18px}
+.detail-tithi-list{display:flex;flex-direction:column;gap:8px}
+.detail-tithi-item{
+  background:#faf4e7;border:1px solid #e0d2b8;border-radius:9px;padding:8px 11px;font-size:.86rem;
+  display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px 12px;
+}
+.detail-tithi-name{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}
+.detail-tithi-when{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:.84rem;font-weight:700;color:#4a4137}
+.detail-tithi-date{overflow-wrap:anywhere}
+.fam-columns{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+.fam-col{border:1px solid #dccdb3;border-radius:12px;padding:14px;background:#fbf7ef;min-width:0}
+.fam-col-pitri{border-top:4px solid #7c1919}
+.fam-col-matri{border-top:4px solid #b3742a}
+.fam-col-head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid #e2d6c1}
+.fam-col-kicker{display:block;font-size:.76rem;font-weight:800;letter-spacing:.06em;color:#7c1919}
+.fam-col-matri .fam-col-kicker{color:#8a5316}
+.fam-col-title{margin:2px 0 0;font-family:"Noto Serif Devanagari",serif;font-size:1.06rem;color:#2a1a10;font-weight:800;line-height:1.4}
+.fam-col-gotra,.gotra-badge{
+  display:inline-block;font-family:"Noto Sans Devanagari",sans-serif;font-size:.8rem;font-weight:700;
+  letter-spacing:.045em;color:#5c1111;background:#f3e7d2;border:1px solid #d8bf98;border-radius:999px;
+  padding:2px 10px;white-space:nowrap;vertical-align:middle;
+}
+.fam-col-gotra{margin-left:4px}
+.gen-list{display:flex;flex-direction:column;gap:8px}
+.gen-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.gen-cell{background:#fffdf8;border:1px solid #e2d6c1;border-radius:9px;padding:8px 10px;min-width:0;display:flex;flex-direction:column;gap:2px}
+.gen-role{font-size:.72rem;font-weight:700;color:#7a6a58;letter-spacing:.03em}
+.gen-name{font-size:.92rem;font-weight:700;color:#1c1610;overflow-wrap:anywhere;line-height:1.4}
+.rel-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:12px}
+.rel-card{border:1px solid #dfd2bb;border-radius:11px;background:#fbf7ef;overflow:hidden;min-width:0}
+.rel-card-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;padding:9px 12px;background:#f3e8d5;border-bottom:1px solid #e0d1b8}
+.rel-card-head h4{margin:0;font-size:.94rem;color:#5c1111;font-weight:800}
+.rel-hint{font-size:.72rem;color:#6b5d4d;font-weight:600}
+.rel-table{display:flex;flex-direction:column}
+.rel-head-row,.rel-row{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:8px;padding:7px 12px}
+.rel-head-row{font-size:.72rem;font-weight:700;color:#6b5d4d;border-bottom:1px dashed #e0d1b8;padding-bottom:5px}
+.rel-row{border-bottom:1px dashed #e8dcc8;align-items:start}
+.rel-row:last-child{border-bottom:none}
+.rel-person{min-width:0;display:flex;flex-direction:column;gap:2px}
+.rel-person-spouse{color:#3d3328}
+.gotra-label{font-size:.72rem;font-weight:700;color:#7c1919;letter-spacing:.035em}
+.rel-name{font-size:.9rem;font-weight:800;color:#1c1610;overflow-wrap:anywhere;line-height:1.4}
+.rel-spouse{font-size:.88rem;font-weight:600;color:#2a231c;overflow-wrap:anywhere;line-height:1.4}
+.rel-empty{color:#9b8d7b;font-weight:700}
+.detail-empty-note{font-size:.86rem;color:#5c5145;background:#fbf4e6;border:1px dashed #d8c6a8;border-radius:9px;padding:12px}
+.detail-note{background:#fdf6e6;border:1px solid #e4d2b0;border-left:4px solid #c48a2c;border-radius:9px;padding:10px 13px;font-size:.88rem;color:#3a2f24;overflow-wrap:anywhere}
+.gotra-form-card > div{flex-wrap:wrap}
+
+.placeholder-box{
+  background:var(--paper);color:#111;border:1.5px solid #cbb99e;border-radius:10px;
+  padding:24px;max-width:860px;margin:10px auto;font-family:"Noto Sans Devanagari",sans-serif;
+}
+.placeholder-box h2{margin-top:0;color:#7c1919}
+
+.notif-banner{
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;
+  background:#fff8e1;color:#4e2600;border:1.5px solid #ffb300;border-radius:8px;
+  padding:10px 14px;margin-bottom:12px;font-family:"Noto Sans Devanagari",sans-serif;font-size:.9rem;font-weight:700;
+}
+.notif-banner-actions{display:flex;gap:8px;flex-wrap:wrap}
+
+.patro-footer{
+  padding:14px;color:var(--fg);font-size:.9rem;font-weight:600;border-top:1px solid #8c7a62;
+  margin-top:16px;text-align:center;font-family:"Noto Sans Devanagari",sans-serif;
+}
+
+@media (max-width:960px){
+  .main-hub{grid-template-columns:repeat(2,1fr)}
+  .himal-bottom{grid-template-columns:1fr 1fr}
+  .gotra-form-grid,.gotra-search-row{grid-template-columns:1fr}
+  .mobile-scroll-hint{display:block}
+}
+/* ८९९px भन्दा सानो पर्दामा यजमान/गोत्र तालिका क्षैतिज स्क्रोल बिना कार्ड-रूपमा */
+@media (max-width:899px){
+  .notif-table-wrap{border:none;background:transparent;overflow:visible}
+  table.yj-table{min-width:0;width:100%}
+  table.yj-table thead{display:none}
+  table.yj-table tbody{display:flex;flex-direction:column;gap:10px}
+  table.yj-table tbody tr{
+    display:block;
+    background:var(--paper);
+    border:1px solid #cbb99e;
+    border-radius:10px;
+    padding:8px 12px;
+    box-shadow:0 2px 6px rgba(0,0,0,.05);
+  }
+  table.yj-table tbody tr.selected-row{background:#ffe8c2;border-color:#d88c27}
+  table.yj-table tbody td{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    gap:10px;
+    border-bottom:1px dashed #e4dccb;
+    padding:6px 0;
+    text-align:right;
+  }
+  table.yj-table tbody td::before{
+    content:attr(data-label);
+    font-weight:800;
+    color:#5c1111;
+    text-align:left;
+    font-size:.8rem;
+    flex-shrink:0;
+    max-width:42%;
+  }
+  table.yj-table tbody td[data-label="थर"]{
+    flex-direction:column;
+    align-items:flex-start;
+    text-align:left;
+    gap:3px;
+  }
+  table.yj-table tbody td:last-child{
+    border-bottom:none;
+    justify-content:flex-end;
+    flex-wrap:wrap;
+    gap:6px;
+    padding-top:8px;
+  }
+  table.yj-table tbody td:last-child::before{display:none}
+  .btn-mini{min-height:36px}
+  .thar-chip-link{min-height:34px;padding:5px 11px}
+  /* सबै यजमान कार्ड भित्रको तिथि सामग्री मोबाइलमा दुई सफा लाइनमा */
+  .yj-tithi-item{flex-wrap:wrap;gap:5px 8px;padding:8px 10px}
+  .yj-tithi-item > div:first-child{flex:1 1 100%;min-width:0;display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;line-height:1.45}
+  .yj-tithi-item > div:last-child{flex:1 1 100%;display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:left !important;flex-wrap:wrap}
+  .yj-tithi-item > div:last-child .rule-note{margin-top:0;white-space:nowrap}
+}
+@media (max-width:720px){
+  /* iOS/Android मा इनपुट ट्याप गर्दा अटो-जुम रोक्न र टच-मैत्री उचाइ */
+  input,select{font-size:16px !important;min-height:42px}
+  button{min-height:40px}
+  .btn-mini{min-height:38px;padding:6px 11px}
+  .thar-chip-link{min-height:34px;padding:5px 11px}
+  .gotra-form-card > div{display:flex !important;gap:8px}
+  .gotra-form-card > div > .btn-save-green{flex:1 1 100%}
+  .gotra-form-card > div > .btn-ghost{flex:1 1 100%}
+
+  .patro-toolbar{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:8px;padding:10px}
+  .patro-toolbar label{width:100%;min-width:0}
+  .patro-toolbar label:nth-child(3){grid-column:1 / -1}
+  .patro-toolbar-btns{grid-column:1 / -1;margin-left:0;display:grid;grid-template-columns:1fr 1fr;gap:6px;width:100%}
+  .patro-toolbar-btns button{width:100%;min-width:0;padding:8px 6px}
+
+  /* पात्रो तालिकामा बायाँतिरको 'गते' र 'बार' स्तम्भ स्क्रोल गर्दा अड्काउने */
+  table.himal-table th:first-child,
+  table.himal-table td:first-child,
+  table.simple-table th:first-child,
+  table.simple-table td:first-child{
+    position:sticky;left:0;z-index:2;box-shadow:2px 0 4px rgba(0,0,0,.08);
+  }
+  table.himal-table th:first-child{background:#ede4d0;z-index:3}
+  table.himal-table td:first-child{background:#ffffff}
+  table.himal-table tr:nth-child(even) td:first-child{background:#faf7f0}
+  table.himal-table tr.sank td:first-child{background:#ffe6bd}
+  table.himal-table tr.today td:first-child{background:#ffeb3b}
+
+  table.simple-table th:first-child{background:var(--head);z-index:3}
+  table.simple-table td:first-child{background:#ffffff}
+  table.simple-table tr:nth-child(even) td:first-child{background:#f5ebe0}
+  table.simple-table tr.sank td:first-child{background:#ffe0b2}
+  table.simple-table tr.today td:first-child{background:#ffeb3b}
+
+  .yj-stats{grid-template-columns:repeat(2,1fr)}
+  .yj-toolbar{padding:10px;gap:10px}
+  .yj-toolbar-left,.yj-toolbar-right{width:100%}
+  .yj-toolbar-left > *{flex:1 1 140px;min-width:0}
+  .yj-toolbar-left > input[type="search"]{flex:1 1 100%}
+  .yj-toolbar-right{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .yj-toolbar-right > *{width:100%;min-width:0;padding:8px 6px;font-size:.84rem}
+  .yj-subtabs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .subtab-btn{text-align:center;padding:9px 6px;font-size:.82rem;line-height:1.35;min-height:48px}
+
+  .notif-list{gap:10px}
+  .notif-card{padding:11px 12px}
+
+  .modal-backdrop{padding:8px}
+  .detail-backdrop{padding:0}
+  .modal-dialog{max-height:94vh;border-radius:10px}
+  .modal-head{padding:10px 12px;gap:8px}
+  .modal-head h2{font-size:1rem}
+  .btn-head-delete{padding:5px 8px;font-size:.78rem;min-height:38px}
+  .icon-btn{min-width:38px;min-height:38px}
+  .modal-body{padding:12px;gap:12px}
+  .modal-foot{padding:10px 12px}
+  .modal-foot-right{width:100%;display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-left:0}
+  .modal-foot-right > *{width:100%}
+  .section-row{align-items:stretch}
+  .section-row .btn-secondary{width:100%}
+  .tithi-edit-row{grid-template-columns:1fr 1fr}
+  .tithi-edit-row .tr-rel,.tithi-edit-row .tr-raw{grid-column:1 / -1}
+  .tithi-edit-row .tr-rm{grid-column:1 / -1;justify-self:stretch;width:100%}
+
+  .detail-topbar{padding:8px 10px;gap:6px}
+  .detail-topbar .btn-ghost,.detail-topbar .btn-edit-amber{padding:8px 10px;font-size:.82rem}
+  .detail-topbar-actions{gap:6px}
+  .detail-body{padding:12px 10px 24px;gap:14px}
+  .detail-body-inner{gap:14px}
+  .detail-hero{border-radius:12px;padding:14px}
+  .detail-hero-contact{margin-top:8px;font-size:.86rem;gap:4px 16px}
+  .detail-tithi-item{align-items:flex-start;flex-direction:column}
+  .fam-columns{grid-template-columns:1fr;gap:12px}
+  .fam-col{padding:12px}
+  .fam-col-title{font-size:1rem}
+  .gen-row{gap:6px}
+  .gen-cell{padding:8px}
+  .gen-name{font-size:.88rem}
+  .rel-head-row,.rel-row{padding:7px 10px}
+  .detail-family{gap:14px;padding:12px}
+  .detail-tithi-section,.detail-rel-section{padding:12px;border-radius:12px}
+}
+@media (max-width:480px){
+  .container{padding:6px}
+  .patro-header{padding:12px;border-radius:10px 10px 0 0}
+  .patro-header h1{font-size:1.22rem}
+  .patro-header .subtitle{font-size:.78rem}
+  .brand-om{width:36px;height:36px;font-size:1.2rem}
+  .today-pill{width:100%;text-align:center;font-size:.8rem;padding:5px 10px}
+  .main-hub{gap:6px}
+  .hub-card{padding:8px 9px;gap:7px}
+  .hub-icon{font-size:1.2rem}
+  .hub-text strong{font-size:.88rem}
+  .hub-text small{font-size:.7rem}
+  .patro-main{padding:10px}
+  .himal-sheet{padding:6px;outline-offset:2px}
+  .himal-banner{font-size:.82rem;padding:4px}
+  .himal-bottom{grid-template-columns:1fr}
+  .gotra-bottom-actions{grid-template-columns:1fr}
+  .placeholder-box{padding:14px}
+  .notif-card{padding:10px 11px}
+  .notif-tithi{font-size:.94rem}
+  .notif-date{font-size:.74rem}
+  .notif-days .days-pill{font-size:.74rem;padding:3px 8px}
+  .notif-line-2{font-size:1rem}
+  .detail-topbar .btn-ghost,.detail-topbar .btn-edit-amber{font-size:.78rem;padding:7px 8px}
+  .detail-body{padding:10px 8px 22px}
+  .detail-hero{padding:12px}
+  .detail-gotra{font-size:.78rem;padding:3px 9px}
+  .fam-col{padding:10px}
+  .gen-cell{padding:7px 8px}
+  .gen-role{font-size:.68rem}
+  .gen-name{font-size:.84rem}
+  .fam-col-gotra,.gotra-badge{font-size:.74rem;padding:2px 8px}
+  .rel-head-row,.rel-row{grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:6px;padding:7px 9px}
+  .rel-card-head{padding:8px 10px}
+  .rel-name{font-size:.86rem}
+  .rel-spouse{font-size:.84rem}
+  .detail-tithi-section,.detail-rel-section,.detail-family{padding:10px}
+}
+
+/* प्रिन्ट / A4 Landscape PDF */
+@page{size:A4 landscape;margin:6mm}
+@media print{
+  body{background:#fff;color:#000;font-size:9pt}
+  .container{max-width:none;padding:0}
+  .patro-header,.patro-toolbar,.main-hub,.mobile-scroll-hint,.notif-banner,
+  .notif-banner-actions,.patro-footer,.modal-backdrop,.detail-backdrop{display:none !important}
+  .patro-main{border:none;padding:0;background:#fff;box-shadow:none}
+  .himal-sheet{box-shadow:none;margin:0;padding:6px 8px;page-break-after:always;break-after:page}
+  .himal-sheet:last-child{page-break-after:auto;break-after:auto}
+  .himal-wrap,.wrap{border:none;overflow-x:visible}
+  table.himal-table, table.simple-table{min-width:0;width:100%;font-size:7.3pt}
+  table.himal-table th, table.himal-table td{padding:2px 2.5px}
+  table.himal-table td.vrata{min-width:130px;font-size:7pt}
+  table.himal-table td.sanchar{width:110px;font-size:6.8pt}
+  .himal-banner{font-size:8.5pt;padding:3px 5px}
+  .himal-bottom{gap:4px}
+  .himal-box{font-size:6.8pt;padding:4px 5px}
+  .graha-tbl{font-size:6.7pt}
+  .kundali-svg{max-width:145px}
+  table.simple-table th{position:static}
+  .simple-title{page-break-before:always;margin-top:0}
+  .simple-title:first-child{page-break-before:avoid}
+}
