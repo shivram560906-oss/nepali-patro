@@ -131,24 +131,30 @@
 
       <div class="tithi-editor-section">
         <div class="section-row">
-          <h3>श्राद्ध / स्मृति तिथिहरू (१, २ वा सोभन्दा बढी थप्न मिल्ने)</h3>
+          <h3>श्राद्ध / स्मृति तिथिहरू — कसको तिथि (एक तिथि एक व्यक्तिको)</h3>
           <button type="button" id="addTithiRowBtn" class="btn-secondary">+ अर्को तिथि थप्नुहोस्</button>
         </div>
+        <p class="editor-hint">यो तिथि सम्बन्धित व्यक्तिको मात्र हो। श्राद्ध गर्दा लिने सबै मृत पूर्वज तथा नाताका नाम तल छुट्टै “श्राद्धमा लिने नामहरू” मा भर्नुहोस्।</p>
         <div id="tithiRowsContainer"></div>
+        <p class="editor-hint editor-hint-tithi">थप्ने तिथि कसको हो त्यो “सम्बन्ध” बाट छान्नुहोस्; सूचीमा नभएको नाता भए “अन्य” छानेर सम्बन्ध लेख्नुहोस्।</p>
       </div>
 
-      <details class="family-details">
-        <summary>पारिवारिक तथा पितृ विवरण (ऐच्छिक — पिता, माता, प्रपिता, मातामह आदि)</summary>
-        <div class="form-grid">
-          <label>पिता<input type="text" id="fPita"></label>
-          <label>माता<input type="text" id="fMata"></label>
-          <label>प्रपिता<input type="text" id="fPrapita"></label>
-          <label>प्रमाता<input type="text" id="fPramata"></label>
-          <label>बृ प्रपिता<input type="text" id="fBriPrapita"></label>
-          <label>बृ प्रमाता<input type="text" id="fBriPramata"></label>
-          <label>मातामह<input type="text" id="fMatamaha"></label>
-          <label>मातामही<input type="text" id="fMatamahi"></label>
-          <label class="full-span">अन्य विवरण<input type="text" id="fAnya"></label>
+      <details class="family-details" id="familyDetails" open>
+        <summary>श्राद्धमा लिने नामहरू — मृत पूर्वज तथा नाता (जिउँदै भए खाली राख्नुहोस्)</summary>
+        <p class="editor-hint">मृत्यु भएका सबै नाताको नाम इन्ट्रि क्रमले यहाँ लेख्नुहोस्। जिउँदै भएको व्यक्तिको स्थान खाली राख्नुहोस्; पछि मृत्यु भएपछि सम्पादन गरेर नाम भर्नुहोस्। एउटै नाताका एकभन्दा बढी नाम भए “१ राम २ श्याम” वा कमासँग अलग गरेर लेख्नुहोस्।</p>
+        <div id="familyFieldsRoot"></div>
+
+        <div class="special-rel-section">
+          <div class="section-row">
+            <h4>अन्य / विशेष नाता</h4>
+            <button type="button" id="addSpecialRelRowBtn" class="btn-secondary">+ अर्को नाता थप्नुहोस्</button>
+          </div>
+          <p class="editor-hint">माथिका सूचीमा नभएको कुनै विशेष नाता (जस्तै: छोरा, छोरी, भान्जा, ज्वाइँ) भए यहाँ नाता र नाम लेख्नुहोस्; यो पनि श्राद्धमा लिने नामको सूचीमा इन्ट्रि क्रमले आउँछ।</p>
+          <div id="specialRelRowsContainer"></div>
+        </div>
+
+        <div class="form-grid family-notes-grid">
+          <label class="full-span">अन्य विवरण (नोट)<input type="text" id="fAnya" placeholder="जस्तै: सोह्र श्राद्ध/पिण्ड आदिको टिप्पणी"></label>
         </div>
       </details>
       </div>

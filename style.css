@@ -518,15 +518,29 @@ mark.hl{background:#fff176;color:#000;padding:0 2px;border-radius:2px}
 .modal-body{padding:16px;display:flex;flex-direction:column;gap:14px;overflow-y:auto;flex:1 1 auto;min-height:0;-webkit-overflow-scrolling:touch}
 .form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
 .form-grid label{display:flex;flex-direction:column;gap:4px;font-size:.85rem;font-weight:700;color:#333;min-width:0}
-.form-grid input,.tithi-edit-row input,.tithi-edit-row select{
+.form-grid input,.tithi-edit-row input,.tithi-edit-row select,.special-rel-row input,.special-rel-row select{
   font:inherit;padding:8px 9px;border:1px solid #aaa;border-radius:6px;background:#fff;color:#111;font-weight:600;min-width:0;
 }
 .full-span{grid-column:1 / -1}
+.editor-hint{margin:0 0 8px;font-size:.8rem;line-height:1.55;color:#5c5145;font-weight:600}
+.editor-hint-tithi{margin:8px 0 0;color:#6b5d4d}
 .tithi-editor-section{border:1px solid #d5c8b2;border-radius:8px;padding:10px 12px;background:#faf6ec}
 .section-row{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap}
 .section-row h3{margin:0;font-size:.95rem;color:#5c1111;min-width:0}
-.tithi-edit-row{display:grid;grid-template-columns:130px 1fr 1fr 1fr 1.2fr auto;gap:6px;align-items:center;margin-bottom:8px}
-.family-details summary{cursor:pointer;font-weight:700;color:#5c1111;margin-bottom:8px}
+.tithi-edit-row{display:grid;grid-template-columns:160px 1fr 1fr 1fr 1.2fr auto;gap:6px;align-items:center;margin-bottom:8px}
+.tithi-edit-row .tr-rel-custom,.special-rel-row .sr-custom{grid-column:1 / -1}
+.family-details summary{cursor:pointer;font-weight:700;color:#5c1111;margin-bottom:8px;line-height:1.45}
+.family-details[open] summary{margin-bottom:6px}
+.rel-edit-group{margin:0 0 10px;padding:10px 12px;border:1px solid #e2d6c1;border-radius:9px;background:#fffaf0}
+.rel-edit-group:last-child{margin-bottom:0}
+.rel-edit-group-title{margin:0 0 5px;font-size:.9rem;font-weight:800;color:#5c1111;line-height:1.4}
+.rel-edit-group .editor-hint{margin-bottom:8px}
+.special-rel-section{margin-top:10px;padding:10px 12px;border:1px dashed #d5c0a0;border-radius:9px;background:#fffaf0}
+.special-rel-section .section-row{margin-bottom:4px}
+.special-rel-section h4{margin:0;font-size:.9rem;font-weight:800;color:#5c1111}
+.special-rel-row{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.5fr) auto;gap:6px;align-items:center;margin-bottom:8px}
+.special-rel-row:last-child{margin-bottom:0}
+.family-notes-grid{margin-top:10px}
 .modal-foot{
   display:flex;justify-content:flex-end;align-items:center;gap:10px;padding:12px 16px;
   border-top:1px solid #e0d5c3;flex-wrap:wrap;flex-shrink:0;background:#fffdf8;
@@ -574,12 +588,32 @@ mark.hl{background:#fff176;color:#000;padding:0 2px;border-radius:2px}
   font-weight:800;display:flex;align-items:center;gap:8px;line-height:1.35;
 }
 .detail-block-title::before{content:"";width:4px;height:1.05em;border-radius:2px;background:#c48a2c;display:inline-block;flex-shrink:0}
-.detail-tithi-section,.detail-rel-section,.detail-family{
+.detail-tithi-section,.detail-rel-section,.detail-family,.detail-name-section{
   background:#fffdf8;border:1px solid #d8c8ad;border-radius:14px;padding:clamp(12px,2vw,20px);
   box-shadow:0 2px 10px rgba(60,35,10,.06);
 }
+.detail-name-section{border-left:5px solid #7c1919}
 .detail-family{display:flex;flex-direction:column;gap:18px}
+.detail-section-note{margin:0 0 10px;font-size:.84rem;line-height:1.6;color:#5c5145;font-weight:600}
+.detail-tithi-note{margin-top:-3px}
 .detail-tithi-list{display:flex;flex-direction:column;gap:8px}
+.detail-name-count{
+  display:inline-block;font-family:"Noto Sans Devanagari",sans-serif;font-size:.76rem;font-weight:800;
+  color:#5c1111;background:#f3e7d2;border:1px solid #d8bf98;border-radius:999px;padding:2px 10px;white-space:nowrap;
+}
+.shraddha-name-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.shraddha-name-item{
+  display:grid;grid-template-columns:auto minmax(0,auto) minmax(0,1fr);align-items:center;gap:6px 10px;
+  background:#faf4e7;border:1px solid #e0d2b8;border-radius:9px;padding:7px 10px;min-width:0;
+}
+.shraddha-order{
+  width:25px;height:25px;border-radius:50%;background:#7c1919;color:#fff;font-size:.76rem;font-weight:800;
+  display:inline-flex;align-items:center;justify-content:center;line-height:1;flex-shrink:0;
+}
+.shraddha-name-item .rel-tag{font-size:.8rem;padding:2px 8px;line-height:1.45}
+.shraddha-person{min-width:0;display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 8px}
+.shraddha-person strong{font-size:.92rem;font-weight:800;color:#1c1610;overflow-wrap:anywhere;line-height:1.45}
+.shraddha-person .gotra-label{white-space:nowrap}
 .detail-tithi-item{
   background:#faf4e7;border:1px solid #e0d2b8;border-radius:9px;padding:8px 11px;font-size:.86rem;
   display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px 12px;
@@ -795,8 +829,15 @@ mark.hl{background:#fff176;color:#000;padding:0 2px;border-radius:2px}
   .section-row{align-items:stretch}
   .section-row .btn-secondary{width:100%}
   .tithi-edit-row{grid-template-columns:1fr 1fr}
-  .tithi-edit-row .tr-rel,.tithi-edit-row .tr-raw{grid-column:1 / -1}
+  .tithi-edit-row .tr-rel,.tithi-edit-row .tr-raw,.tithi-edit-row .tr-rel-custom{grid-column:1 / -1}
   .tithi-edit-row .tr-rm{grid-column:1 / -1;justify-self:stretch;width:100%}
+  .special-rel-row{grid-template-columns:1fr 1fr}
+  .special-rel-row .sr-rel,.special-rel-row .sr-name,.special-rel-row .sr-custom,.special-rel-row .sr-rm{grid-column:1 / -1}
+  .special-rel-row .sr-rm{width:100%}
+  .shraddha-name-item{grid-template-columns:auto minmax(0,1fr);align-items:start;gap:5px 8px}
+  .shraddha-order{grid-row:1 / span 2}
+  .shraddha-name-item .rel-tag{grid-column:2;justify-self:start}
+  .shraddha-person{grid-column:2}
 
   .detail-topbar{padding:8px 10px;gap:6px}
   .detail-topbar .btn-ghost,.detail-topbar .btn-edit-amber{padding:8px 10px;font-size:.82rem}
@@ -816,7 +857,7 @@ mark.hl{background:#fff176;color:#000;padding:0 2px;border-radius:2px}
   .gen-name{font-size:.88rem}
   .rel-head-row,.rel-row{padding:7px 10px}
   .detail-family{gap:14px;padding:12px}
-  .detail-tithi-section,.detail-rel-section{padding:12px;border-radius:12px}
+  .detail-tithi-section,.detail-rel-section,.detail-name-section{padding:12px;border-radius:12px}
 }
 @media (max-width:480px){
   .container{padding:6px}
@@ -857,7 +898,9 @@ mark.hl{background:#fff176;color:#000;padding:0 2px;border-radius:2px}
   .rel-card-head{padding:8px 10px}
   .rel-name{font-size:.86rem}
   .rel-spouse{font-size:.84rem}
-  .detail-tithi-section,.detail-rel-section,.detail-family{padding:10px}
+  .detail-tithi-section,.detail-rel-section,.detail-family,.detail-name-section{padding:10px}
+  .shraddha-name-item{padding:7px 8px}
+  .shraddha-person strong{font-size:.88rem}
 }
 
 /* प्रिन्ट / A4 Landscape PDF */

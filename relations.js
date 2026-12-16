@@ -267,10 +267,181 @@
     return "";
   }
 
+  // सम्पादन फारम तथा श्राद्धमा लिने नामको सूचीको लागि नाताको केन्द्रीय सूची
+  // (यही क्रम नै फारम र श्राद्ध-नाम सूचीको इन्ट्रि क्रम हो)
+  const RELATION_GROUPS = [
+    {
+      id: "pitriLine",
+      title: "पिता–पितामह वंश",
+      hint: "पिता, माता, प्रपिता, प्रमाता, बृद्ध प्रपिता, बृद्ध प्रमाता — जिउँदै भए खाली राख्नुहोस्।",
+      fields: [
+        { key: "पिता", label: "पिता", domId: "fPita", kind: "simple", relation: "पिता" },
+        { key: "माता", label: "माता", domId: "fMata", kind: "simple", relation: "माता" },
+        { key: "प्रपिता", label: "प्रपिता", domId: "fPrapita", kind: "simple", relation: "प्रपिता" },
+        { key: "प्रमाता", label: "प्रमाता", domId: "fPramata", kind: "simple", relation: "प्रमाता" },
+        { key: "बृ प्रपिता", label: "बृद्ध प्रपिता", domId: "fBriPrapita", kind: "simple", relation: "बृद्ध प्रपिता" },
+        { key: "बृ प्रमाता", label: "बृद्ध प्रमाता", domId: "fBriPramata", kind: "simple", relation: "बृद्ध प्रमाता" }
+      ]
+    },
+    {
+      id: "matriLine",
+      title: "मातामह (मावली) वंश",
+      hint: "मातामह, मातामही, प्र मातामह, प्र मातामही, बृद्ध मातामह, बृद्ध मातामही — जिउँदै भए खाली राख्नुहोस्।",
+      fields: [
+        { key: "मातामह", label: "मातामह", domId: "fMatamaha", kind: "simple", relation: "मातामह" },
+        { key: "मातामही", label: "मातामही", domId: "fMatamahi", kind: "simple", relation: "मातामही" },
+        { key: "प्र मातामह", label: "प्र मातामह", kind: "simple", relation: "प्र मातामह" },
+        { key: "प्र मातामही", label: "प्र मातामही", kind: "simple", relation: "प्र मातामही" },
+        { key: "बृप्रमातामह", label: "बृद्ध मातामह", kind: "simple", relation: "बृद्ध मातामह" },
+        { key: "बृप्रमातामही", label: "बृद्ध मातामही", kind: "simple", relation: "बृद्ध मातामही" }
+      ]
+    },
+    {
+      id: "fatherSiblings",
+      title: "पिताका दाजुभाइ, भाइबहिनी",
+      hint: "पिताका ज्येष्ठ/मध्यम/कनिष्ठ दाजुभाइ, आफ्ना भाइ र बहिनीहरू — एकभन्दा बढी भए क्रमले १ ... २ ... लेख्नुहोस्।",
+      fields: [
+        { key: "ज्येष्ठ पिता", label: "ज्येष्ठ पिता (पिताका ज्येष्ठ दाजु)", kind: "relative", relation: "ज्येष्ठ पिता", spouseRelation: "ज्येष्ठ पिताकी पत्नी" },
+        { key: "मध्यम पिता", label: "मध्यम पिता (पिताका मध्यम दाजु)", kind: "relative", relation: "मध्यम पिता", spouseRelation: "मध्यम पिताकी पत्नी" },
+        { key: "कनिष्ठ पिता", label: "कनिष्ठ पिता (पिताका कान्छा दाजु/भाइ)", kind: "relative", relation: "कनिष्ठ पिता", spouseRelation: "कनिष्ठ पिताकी पत्नी" },
+        { key: "भ्रात १", label: "भाइ १ (भ्रात १)", kind: "relative", relation: "भाइ (भ्रात १)", spouseRelation: "भाइकी पत्नी" },
+        { key: "भ्रात २", label: "भाइ २ (भ्रात २)", kind: "relative", relation: "भाइ (भ्रात २)", spouseRelation: "भाइकी पत्नी" },
+        { key: "भगिनी", label: "बहिनी १ (भगिनी)", kind: "relative", relation: "बहिनी (भगिनी)", spouseRelation: "बहिनीका पति" },
+        { key: "भगीनी", label: "बहिनी २ (भगीनी)", kind: "relative", relation: "बहिनी (भगीनी)", spouseRelation: "बहिनीका पति" }
+      ]
+    },
+    {
+      id: "maternalAndAunts",
+      title: "मामा/मातुल तथा पिता-आमाकी बहिनी",
+      hint: "मामा/मातुलको छुट्टै तिथि नभए पनि नाम मात्र यहाँ भर्नुहोस्; त्यो नाम श्राद्धमा लिने सूचीमा स्वतः आउँछ।",
+      fields: [
+        { key: "मातुल", label: "मामा/मातुल (पत्नी सहित)", kind: "relative", relation: "मामा/मातुल", spouseRelation: "मामी/मातुलानी" },
+        { key: "पितृश्वसा", label: "पिताकी बहिनी (पितृश्वसा)", kind: "relative", relation: "पिताकी बहिनी", spouseRelation: "पिताकी बहिनीका पति" },
+        { key: "मातृश्वसा", label: "आमाकी बहिनी (मातृश्वसा)", kind: "relative", relation: "आमाकी बहिनी", spouseRelation: "आमाकी बहिनीका पति" }
+      ]
+    },
+    {
+      id: "inLawsAndGuru",
+      title: "ससुर–सासु तथा गुरु",
+      hint: "जायापिता भन्नाले ससुर–सासु; गायत्री गुरु भन्नाले गुरु–गुरुपत्नी।",
+      fields: [
+        { key: "जायापिता", label: "ससुर–सासु (जायापिता)", kind: "relative", relation: "ससुर", spouseRelation: "सासु" },
+        { key: "गायत्री गुरु", label: "गुरु (गायत्री गुरु)", kind: "relative", relation: "गुरु", spouseRelation: "गुरुपत्नी" }
+      ]
+    }
+  ];
+
+  const RELATION_FIELDS = RELATION_GROUPS.reduce((all, group) => {
+    group.fields.forEach(field => all.push(Object.assign({ group: group.id }, field)));
+    return all;
+  }, []);
+
+  const SPECIAL_RELATION_OPTIONS = [
+    "छोरा", "छोरी", "पत्नी", "पति", "दाजु", "दिदी", "भाइ", "बहिनी",
+    "भान्जा", "भान्जी", "ज्वाइँ", "बुहारी", "नाति", "नातिनी",
+    "मामा/मातुल", "मामी/मातुलानी", "ससुर", "सासु", "गुरु", "अन्य"
+  ];
+
+  // तिथि कसको हो भन्ने छनोटका सबै विकल्प (सम्बन्ध अनुसार समूहमा)
+  const TITHI_RELATION_GROUPS = [
+    {
+      label: "पितृ पक्ष",
+      options: [
+        "पिता तिथि", "माता तिथि", "प्रपिता तिथि", "प्रमाता तिथि",
+        "बृ प्रपिता तिथि", "बृ प्रमाता तिथि", "हजुरबुवा", "हजुरआमा",
+        "ज्येष्ठ पिता तिथि", "मध्यम पिता तिथि", "कनिष्ठ पिता तिथि"
+      ]
+    },
+    {
+      label: "मातृ पक्ष (मावली)",
+      options: [
+        "मातामह तिथि", "मातामही तिथि", "प्र मातामह तिथि", "प्र मातामही तिथि",
+        "बृ प्रमातामह तिथि", "बृ प्रमातामही तिथि", "मामा/मातुल तिथि",
+        "मामी/मातुलानी तिथि", "आमाकी बहिनी तिथि"
+      ]
+    },
+    {
+      label: "दाम्पत्य, सन्तान तथा भाइबहिनी",
+      options: [
+        "पति तिथि", "पत्नी तिथि", "दाजु तिथि", "दिदी तिथि", "भाइ तिथि", "बहिनी तिथि",
+        "छोरा तिथि", "छोरी तिथि", "बुहारी तिथि", "ज्वाइँ तिथि",
+        "भान्जा तिथि", "भान्जी तिथि", "नाति तिथि", "नातिनी तिथि"
+      ]
+    },
+    {
+      label: "अन्य नाता",
+      options: [
+        "पिताकी बहिनी तिथि", "ससुर तिथि", "सासु तिथि", "गुरु तिथि", "गुरुपत्नी तिथि", "अन्य"
+      ]
+    }
+  ];
+
+  const TITHI_RELATIONS = TITHI_RELATION_GROUPS.reduce((all, group) => all.concat(group.options), []);
+
+  // एक फिल्डमा लेखिएका सबै नामलाई क्रमैले छुट्ट्याउने
+  function splitSequenceNames(seq) {
+    return String(seq || "")
+      .split(/,\s*/u)
+      .map(x => normalizeName(x))
+      .filter(Boolean);
+  }
+
+  // श्राद्ध/संकल्पमा लिने सबै मृत नाताका नाम — फारमको इन्ट्रि क्रममै
+  function buildShraddhaNames(entry) {
+    const e = entry || {};
+    const out = [];
+    const pushName = (relation, name, gotra, field, kind) => {
+      const nm = normalizeName(name);
+      if (!nm) return;
+      out.push({
+        relation: cleanText(relation) || "नाता",
+        name: nm,
+        gotra: formatGotra(gotra || ""),
+        field: field || "",
+        kind: kind || "simple"
+      });
+    };
+
+    for (const f of RELATION_FIELDS) {
+      const raw = cleanText(e[f.key]);
+      if (!raw) continue;
+      if (f.kind === "simple") {
+        const seq = parseNameSequence(raw, { sep: ", " });
+        splitSequenceNames(seq).forEach(nm => pushName(f.relation || f.label, nm, "", f.key, "simple"));
+      } else {
+        const rows = parseRelativeList(raw, {});
+        for (const row of rows) {
+          if (row.name) pushName(f.relation || f.label, row.name, row.gotra || "", f.key, "relative");
+          const spouseNames = splitSequenceNames(row.spouse);
+          spouseNames.forEach(sp => pushName(f.spouseRelation || "पत्नी/पति", sp, "", f.key, "relative-spouse"));
+        }
+      }
+    }
+
+    const specials = Array.isArray(e["विशेष नाता"]) ? e["विशेष नाता"] : [];
+    for (const item of specials) {
+      if (!item) continue;
+      let rel = "अन्य नाता";
+      let rawName = "";
+      if (typeof item === "string") {
+        rawName = item;
+      } else {
+        rel = cleanText(item.relation || item.label || "अन्य नाता") || "अन्य नाता";
+        rawName = cleanText(item.name || "");
+      }
+      if (!rawName) continue;
+      const seq = parseNameSequence(rawName, { sep: ", " });
+      splitSequenceNames(seq).forEach(nm => pushName(rel, nm, "", "विशेष नाता", "special"));
+    }
+
+    return out;
+  }
+
   function buildFamilyView(entry) {
     const e = entry || {};
     const name = cleanText(e["नाम"]) || "नाम नभएको";
     const gotra = formatGotra(e["गोत्र१"]);
+    const shraddhaNames = buildShraddhaNames(e);
 
     const pitriGen = [
       { maleLabel: "पिता", femaleLabel: "माता", male: parseAncestorNames(e["पिता"]), female: parseAncestorNames(e["माता"]) },
@@ -365,6 +536,21 @@
       }))
       .filter(g => g.rows.length > 0);
 
+    const specialRows = shraddhaNames
+      .filter(n => n.kind === "special")
+      .map(n => ({ relation: n.relation, name: n.name, gotra: "", spouse: "" }));
+    if (specialRows.length) {
+      groups.push({
+        id: "specialRelations",
+        title: "अन्य / विशेष नाता",
+        hint: "इन्ट्रि क्रमले",
+        showGotra: false,
+        leftLabel: "नाता",
+        rightLabel: "नाम",
+        rows: specialRows
+      });
+    }
+
     return {
       name,
       gotra,
@@ -375,6 +561,7 @@
       pitriGen,
       matriGen,
       groups,
+      shraddhaNames,
       notes: cleanText(e["अन्य"] || "")
     };
   }
@@ -388,6 +575,12 @@
     parseRelativeList,
     parseFields,
     deriveAddress,
-    buildFamilyView
+    buildShraddhaNames,
+    buildFamilyView,
+    RELATION_GROUPS,
+    RELATION_FIELDS,
+    SPECIAL_RELATION_OPTIONS,
+    TITHI_RELATION_GROUPS,
+    TITHI_RELATIONS
   };
 });
