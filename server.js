@@ -131,10 +131,12 @@ const server = http.createServer((req, res) => {
       }
       const total = stat.size;
       const etag = `W/"${total}-${Math.floor(stat.mtimeMs)}"`;
+      const isDownload = /[?&]download=1\b/.test(rawUrl);
       const baseHeaders = {
         "Content-Type": "application/pdf",
-        "Content-Disposition": `inline; filename*=UTF-8''${encodeURIComponent(safeName)}`,
+        "Content-Disposition": `${isDownload ? "attachment" : "inline"}; filename*=UTF-8''${encodeURIComponent(safeName)}`,
         "Accept-Ranges": "bytes",
+        "Access-Control-Expose-Headers": "Accept-Ranges, Content-Range, Content-Length",
         "ETag": etag,
         "Cache-Control": "public, max-age=86400"
       };
