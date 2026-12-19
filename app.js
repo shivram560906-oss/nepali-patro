@@ -2476,7 +2476,6 @@ async function openPdfBookModal(book) {
     }
   }
 }
-}
 
 function renderKarmakandPlaceholder() {
   karmakandRoot.innerHTML = `<div class="placeholder-box karmakand-hub">
