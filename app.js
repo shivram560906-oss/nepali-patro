@@ -2231,6 +2231,7 @@ function renderSraddhaBookView() {
 let pdfBooksCache = null;
 
 const FALLBACK_PDF_BOOKS = [
+  "सराद.pdf",
   "अग्निस्थापना विधि.pdf",
   "अन्त्य कर्म पद्धति.pdf",
   "रुद्राअष्टाध्यायी पुजा विधि.pdf",
@@ -2241,7 +2242,7 @@ const FALLBACK_PDF_BOOKS = [
   name,
   title: name.replace(/\.pdf$/i, ""),
   size: 0,
-  url: `किताबहरु/${encodeURIComponent(name)}`
+  url: `/kitab/${encodeURIComponent(name)}`
 }));
 
 async function fetchPdfBooks() {
@@ -2480,32 +2481,29 @@ async function openPdfBookModal(book) {
 function renderKarmakandPlaceholder() {
   karmakandRoot.innerHTML = `<div class="placeholder-box karmakand-hub">
     <h2>📜 कर्मकाण्ड (Karmakand)</h2>
-    <p>श्राद्ध तथा नित्यकर्मका लागि उपलब्ध पुस्तक र सामग्रीहरू:</p>
-    <div class="karmakand-actions">
-      <button type="button" id="openSraddhaBookBtn" class="btn-primary karmakand-book-btn">📖 सराद किताब</button>
-    </div>
+    <p>पुस्तकको नाममा थिचेर सिधै एपभित्रै पढ्नुहोस् (आवश्यक परे छेउको डाउनलोड बटन प्रयोग गर्नुहोस्):</p>
     <div id="pdfBooksGrid" class="karmakand-pdf-grid">
       <span class="rule-note">PDF पुस्तकहरू लोड हुँदैछन्...</span>
     </div>
     <p class="rule-note" style="margin-top:14px">सङ्कल्प वाक्य, तर्पण विधि र अन्य सामग्रीहरू आगामी चरणमा थपिनेछन्।</p>
   </div>`;
 
-  const btn = document.getElementById("openSraddhaBookBtn");
-  if (btn) btn.addEventListener("click", openSraddhaBook);
-
   const gridEl = document.getElementById("pdfBooksGrid");
   if (!gridEl) return;
   fetchPdfBooks()
     .then(books => {
       if (!books.length) {
-        gridEl.innerHTML = `<span class="rule-note">किताबहरु फोल्डरमा PDF भेटिएन।</span>`;
+        gridEl.innerHTML = `<span class="rule-note">पुस्तक PDF भेटिएन।</span>`;
         return;
       }
       gridEl.innerHTML = books.map((b, i) => `
-        <button type="button" class="btn-secondary karmakand-pdf-btn js-open-pdf-book" data-bidx="${i}">
-          <span class="pdf-btn-title">📕 ${esc(b.title)}</span>
-          ${b.size ? `<span class="pdf-btn-size">${esc(fmtMb(b.size))}</span>` : ""}
-        </button>`).join("");
+        <div class="karmakand-pdf-card">
+          <button type="button" class="btn-secondary karmakand-pdf-btn js-open-pdf-book" data-bidx="${i}">
+            <span class="pdf-btn-title">📕 ${esc(b.title)}</span>
+            ${b.size ? `<span class="pdf-btn-size">${esc(fmtMb(b.size))}</span>` : ""}
+          </button>
+          <a class="btn-ghost karmakand-pdf-dl" href="${esc(b.url)}?download=1" download="${esc(b.name)}" title="${esc(b.title)} डाउनलोड गर्नुहोस्" aria-label="${esc(b.title)} डाउनलोड">⬇</a>
+        </div>`).join("");
       gridEl.querySelectorAll(".js-open-pdf-book").forEach(bEl => {
         bEl.addEventListener("click", () => {
           const chosen = books[+bEl.dataset.bidx];
