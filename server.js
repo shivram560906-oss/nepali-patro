@@ -35,25 +35,37 @@ const SRADDHA_IMG_EXTS = new Set([".jpg", ".jpeg", ".png", ".webp"]);
 const BOOKS_DIR = path.join(ROOT, "किताबहरु");
 
 function listPdfBooks() {
-  try {
-    const entries = fs.readdirSync(BOOKS_DIR, { withFileTypes: true });
-    return entries
-      .filter(d => d.isFile() && path.extname(d.name).toLowerCase() === ".pdf")
-      .map(d => {
-        const full = path.join(BOOKS_DIR, d.name);
+  const seen = new Set();
+  const out = [];
+  for (const dir of [BOOKS_DIR, ROOT]) {
+    try {
+      const entries = fs.readdirSync(dir, { withFileTypes: true });
+      for (const d of entries) {
+        if (!d.isFile() || path.extname(d.name).toLowerCase() !== ".pdf") continue;
+        if (seen.has(d.name)) continue;
+        seen.add(d.name);
         let size = 0;
-        try { size = fs.statSync(full).size; } catch (_) {}
-        return {
+        try { size = fs.statSync(path.join(dir, d.name)).size; } catch (_) {}
+        out.push({
           name: d.name,
           title: d.name.replace(/\.pdf$/i, ""),
           size,
           url: `/kitab/${encodeURIComponent(d.name)}`
-        };
-      })
-      .sort((a, b) => a.title.localeCompare(b.title, "ne", { numeric: true, sensitivity: "base" }));
-  } catch (_) {
-    return [];
+        });
+      }
+    } catch (_) {}
   }
+  return out.sort((a, b) => a.title.localeCompare(b.title, "ne", { numeric: true, sensitivity: "base" }));
+}
+
+function findPdfPath(safeName) {
+  for (const dir of [BOOKS_DIR, ROOT]) {
+    const p = path.join(dir, safeName);
+    try {
+      if (fs.statSync(p).isFile()) return p;
+    } catch (_) {}
+  }
+  return null;
 }
 
 function listSraddhaBookFiles() {
@@ -105,7 +117,12 @@ const server = http.createServer((req, res) => {
       res.end("Not Found");
       return;
     }
-    const pdfPath = path.join(BOOKS_DIR, safeName);
+    const pdfPath = findPdfPath(safeName);
+    if (!pdfPath) {
+      res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" });
+      res.end("Not Found");
+      return;
+    }
     fs.stat(pdfPath, (statErr, stat) => {
       if (statErr || !stat.isFile()) {
         res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" });
