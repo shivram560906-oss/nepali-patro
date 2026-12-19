@@ -2308,9 +2308,13 @@ function syncPdfNavUi() {
   const total = activePdfDoc ? (activePdfDoc.numPages || 1) : 1;
   const prevBtn = document.getElementById("pdfPrevBtn");
   const nextBtn = document.getElementById("pdfNextBtn");
+  const zoomOutBtn = document.getElementById("pdfZoomOutBtn");
+  const zoomInBtn = document.getElementById("pdfZoomInBtn");
   const sel = document.getElementById("pdfPageSelect");
   if (prevBtn) prevBtn.disabled = activePdfPage <= 1;
   if (nextBtn) nextBtn.disabled = activePdfPage >= total;
+  if (zoomOutBtn) zoomOutBtn.disabled = activePdfScale <= 0.6;
+  if (zoomInBtn) zoomInBtn.disabled = activePdfScale >= 3.0;
   if (sel && sel.value !== String(activePdfPage)) sel.value = String(activePdfPage);
 }
 
@@ -2434,7 +2438,7 @@ function buildPdfPageSlots() {
   syncPdfNavUi();
 }
 
-function scrollToPdfPage(pageNum) {
+function scrollToPdfPage(pageNum, smooth = true) {
   const doc = activePdfDoc;
   const listEl = document.getElementById("pdfPagesList");
   if (!doc || !listEl) return;
@@ -2443,7 +2447,7 @@ function scrollToPdfPage(pageNum) {
   syncPdfNavUi();
   const target = listEl.querySelector(`.pdf-page-slot[data-page="${activePdfPage}"]`);
   if (target) {
-    target.scrollIntoView({ behavior: "smooth", block: "start" });
+    target.scrollIntoView({ behavior: smooth ? "smooth" : "auto", block: "start" });
     renderPdfSlot(target, pdfRenderSeq);
   }
 }
@@ -2492,16 +2496,59 @@ async function openPdfBookModal(book) {
     });
     document.getElementById("pdfZoomOutBtn").addEventListener("click", () => {
       const keep = activePdfPage;
-      activePdfScale = Math.max(0.6, +(activePdfScale - 0.2).toFixed(2));
+      activePdfScale = Math.max(0.6, +(activePdfScale - 0.25).toFixed(2));
       buildPdfPageSlots();
-      scrollToPdfPage(keep);
+      scrollToPdfPage(keep, false);
     });
     document.getElementById("pdfZoomInBtn").addEventListener("click", () => {
       const keep = activePdfPage;
-      activePdfScale = Math.min(2.4, +(activePdfScale + 0.2).toFixed(2));
+      activePdfScale = Math.min(3.0, +(activePdfScale + 0.25).toFixed(2));
       buildPdfPageSlots();
-      scrollToPdfPage(keep);
+      scrollToPdfPage(keep, false);
     });
+
+    // मोबाइलमा दुई औँलाले तन्काएर (Pinch-to-Zoom) जुम गर्ने सुविधा
+    const bodyEl = document.getElementById("pdfBookBody");
+    const listEl = document.getElementById("pdfPagesList");
+    let pinchStartDist = 0;
+    let pinchStartScale = 1.0;
+    let pinchRatio = 1.0;
+    const touchDist = t => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+    bodyEl.addEventListener("touchstart", e => {
+      if (e.touches && e.touches.length === 2) {
+        pinchStartDist = touchDist(e.touches);
+        pinchStartScale = activePdfScale;
+        pinchRatio = 1.0;
+      }
+    }, { passive: true });
+    bodyEl.addEventListener("touchmove", e => {
+      if (e.touches && e.touches.length === 2 && pinchStartDist > 0) {
+        e.preventDefault();
+        const rawRatio = touchDist(e.touches) / pinchStartDist;
+        const clampedScale = Math.max(0.6, Math.min(3.0, pinchStartScale * rawRatio));
+        pinchRatio = clampedScale / pinchStartScale;
+        if (listEl) {
+          listEl.style.transformOrigin = "top center";
+          listEl.style.transform = `scale(${pinchRatio})`;
+        }
+      }
+    }, { passive: false });
+    const finishPinch = () => {
+      if (pinchStartDist <= 0) return;
+      pinchStartDist = 0;
+      if (listEl) {
+        listEl.style.transform = "";
+        listEl.style.transformOrigin = "";
+      }
+      if (Math.abs(pinchRatio - 1) > 0.05) {
+        const keep = activePdfPage;
+        activePdfScale = Math.max(0.6, Math.min(3.0, +(pinchStartScale * pinchRatio).toFixed(2)));
+        buildPdfPageSlots();
+        scrollToPdfPage(keep, false);
+      }
+    };
+    bodyEl.addEventListener("touchend", finishPinch, { passive: true });
+    bodyEl.addEventListener("touchcancel", finishPinch, { passive: true });
     let pdfScrollTimer = null;
     document.getElementById("pdfBookBody").addEventListener("scroll", () => {
       clearTimeout(pdfScrollTimer);
