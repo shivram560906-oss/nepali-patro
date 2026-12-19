@@ -2300,13 +2300,34 @@ function ensurePdfJs() {
   return pdfJsLoadPromise;
 }
 
+let pdfObserver = null;
+let pdfDefaultRatio = 1.414; // A4 अनुमानित अनुपात (पहिलो पृष्ठ लोड भएपछि वास्तविक अनुपात राखिन्छ)
+let pdfRenderSeq = 0;
+
+function syncPdfNavUi() {
+  const total = activePdfDoc ? (activePdfDoc.numPages || 1) : 1;
+  const prevBtn = document.getElementById("pdfPrevBtn");
+  const nextBtn = document.getElementById("pdfNextBtn");
+  const sel = document.getElementById("pdfPageSelect");
+  if (prevBtn) prevBtn.disabled = activePdfPage <= 1;
+  if (nextBtn) nextBtn.disabled = activePdfPage >= total;
+  if (sel && sel.value !== String(activePdfPage)) sel.value = String(activePdfPage);
+}
+
 function closePdfBookModal() {
   const modal = document.getElementById("pdfBookModal");
   if (modal) modal.hidden = true;
+  pdfRenderSeq++;
+  if (pdfObserver) {
+    pdfObserver.disconnect();
+    pdfObserver = null;
+  }
   if (activePdfRenderTask && typeof activePdfRenderTask.cancel === "function") {
     try { activePdfRenderTask.cancel(); } catch (_) {}
   }
   activePdfRenderTask = null;
+  const listEl = document.getElementById("pdfPagesList");
+  if (listEl) listEl.innerHTML = "";
   if (activePdfDoc && typeof activePdfDoc.destroy === "function") {
     try { activePdfDoc.destroy(); } catch (_) {}
   }
@@ -2315,60 +2336,115 @@ function closePdfBookModal() {
   document.body.classList.remove("modal-open");
 }
 
-async function renderPdfPage(pageNum) {
+function calcPdfDisplayWidth(bodyEl) {
+  const availW = Math.max(260, (bodyEl ? bodyEl.clientWidth : 340) - 16);
+  const baseW = Math.min(860, availW);
+  return Math.round(baseW * activePdfScale);
+}
+
+async function renderPdfSlot(slot, seq) {
   const doc = activePdfDoc;
-  if (!doc) return;
-  const total = doc.numPages || 1;
-  activePdfPage = Math.max(1, Math.min(pageNum, total));
-
-  const prevBtn = document.getElementById("pdfPrevBtn");
-  const nextBtn = document.getElementById("pdfNextBtn");
-  const sel = document.getElementById("pdfPageSelect");
-  const statusEl = document.getElementById("pdfStatusBox");
-  const canvas = document.getElementById("pdfCanvas");
   const bodyEl = document.getElementById("pdfBookBody");
-  if (!canvas || !bodyEl) return;
+  if (!doc || !slot || !bodyEl || seq !== pdfRenderSeq) return;
+  if (slot.dataset.rendered === "1" || slot.dataset.rendering === "1") return;
+  slot.dataset.rendering = "1";
 
-  if (prevBtn) prevBtn.disabled = activePdfPage <= 1;
-  if (nextBtn) nextBtn.disabled = activePdfPage >= total;
-  if (sel) sel.value = String(activePdfPage);
-  if (statusEl) {
-    statusEl.hidden = false;
-    statusEl.textContent = `पृष्ठ ${dig(activePdfPage)} / ${dig(total)} लोड हुँदैछ...`;
-  }
-
+  const pageNum = parseInt(slot.dataset.page, 10) || 1;
   try {
-    if (activePdfRenderTask && typeof activePdfRenderTask.cancel === "function") {
-      try { activePdfRenderTask.cancel(); } catch (_) {}
-    }
-    const page = await doc.getPage(activePdfPage);
-    if (doc !== activePdfDoc) return;
+    const page = await doc.getPage(pageNum);
+    if (doc !== activePdfDoc || seq !== pdfRenderSeq) return;
 
-    const baseViewport = page.getViewport({ scale: 1 });
-    const availW = Math.max(260, bodyEl.clientWidth - 20);
-    const fitScale = Math.min(2.2, availW / baseViewport.width);
-    const cssScale = fitScale * activePdfScale;
+    const baseVp = page.getViewport({ scale: 1 });
+    const dispW = calcPdfDisplayWidth(bodyEl);
+    const cssScale = dispW / baseVp.width;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     const viewport = page.getViewport({ scale: cssScale * dpr });
 
+    const dispH = Math.round(viewport.height / dpr);
+    slot.style.width = `${dispW}px`;
+    slot.style.minHeight = `${dispH}px`;
+
+    let canvas = slot.querySelector("canvas");
+    if (!canvas) {
+      canvas = document.createElement("canvas");
+      canvas.className = "pdf-canvas";
+      slot.appendChild(canvas);
+    }
     canvas.width = Math.floor(viewport.width);
     canvas.height = Math.floor(viewport.height);
-    canvas.style.width = `${Math.floor(viewport.width / dpr)}px`;
-    canvas.style.height = `${Math.floor(viewport.height / dpr)}px`;
+    canvas.style.width = `${dispW}px`;
+    canvas.style.height = `${dispH}px`;
 
     const ctx = canvas.getContext("2d");
-    const task = page.render({ canvasContext: ctx, viewport });
-    activePdfRenderTask = task;
-    await task.promise;
-    if (doc !== activePdfDoc) return;
-    if (statusEl) statusEl.hidden = true;
-    bodyEl.scrollTop = 0;
-  } catch (err) {
-    if (err && err.name === "RenderingCancelledException") return;
-    if (statusEl) {
-      statusEl.hidden = false;
-      statusEl.textContent = "यो पृष्ठ देखाउन सकिएन।";
-    }
+    await page.render({ canvasContext: ctx, viewport }).promise;
+    if (doc !== activePdfDoc || seq !== pdfRenderSeq) return;
+    slot.dataset.rendered = "1";
+    slot.classList.add("is-ready");
+  } catch (_) {
+    // रद्द वा नेटवर्क त्रुटि हुँदा अर्को पटक फेरि प्रयास गर्न मिल्छ
+  } finally {
+    delete slot.dataset.rendering;
+  }
+}
+
+function buildPdfPageSlots() {
+  const doc = activePdfDoc;
+  const bodyEl = document.getElementById("pdfBookBody");
+  const listEl = document.getElementById("pdfPagesList");
+  const statusEl = document.getElementById("pdfStatusBox");
+  if (!doc || !bodyEl || !listEl) return;
+
+  pdfRenderSeq++;
+  const seq = pdfRenderSeq;
+  if (pdfObserver) {
+    pdfObserver.disconnect();
+    pdfObserver = null;
+  }
+
+  const total = doc.numPages || 1;
+  const dispW = calcPdfDisplayWidth(bodyEl);
+  const estH = Math.round(dispW * pdfDefaultRatio);
+
+  const frag = document.createDocumentFragment();
+  for (let i = 1; i <= total; i++) {
+    const slot = document.createElement("div");
+    slot.className = "pdf-page-slot";
+    slot.dataset.page = String(i);
+    slot.style.width = `${dispW}px`;
+    slot.style.minHeight = `${estH}px`;
+    slot.innerHTML = `<span class="pdf-slot-label">पृष्ठ ${dig(i)} / ${dig(total)}</span>`;
+    frag.appendChild(slot);
+  }
+  listEl.innerHTML = "";
+  listEl.appendChild(frag);
+  if (statusEl) statusEl.hidden = true;
+
+  if (typeof IntersectionObserver === "function") {
+    pdfObserver = new IntersectionObserver(entries => {
+      for (const ent of entries) {
+        if (ent.isIntersecting) {
+          renderPdfSlot(ent.target, seq);
+        }
+      }
+    }, { root: bodyEl, rootMargin: "700px 0px" });
+    listEl.querySelectorAll(".pdf-page-slot").forEach(s => pdfObserver.observe(s));
+  } else {
+    renderPdfSlot(listEl.querySelector(".pdf-page-slot"), seq);
+  }
+  syncPdfNavUi();
+}
+
+function scrollToPdfPage(pageNum) {
+  const doc = activePdfDoc;
+  const listEl = document.getElementById("pdfPagesList");
+  if (!doc || !listEl) return;
+  const total = doc.numPages || 1;
+  activePdfPage = Math.max(1, Math.min(pageNum, total));
+  syncPdfNavUi();
+  const target = listEl.querySelector(`.pdf-page-slot[data-page="${activePdfPage}"]`);
+  if (target) {
+    target.scrollIntoView({ behavior: "smooth", block: "start" });
+    renderPdfSlot(target, pdfRenderSeq);
   }
 }
 
@@ -2396,7 +2472,7 @@ async function openPdfBookModal(book) {
         </div>
         <div id="pdfBookBody" class="pdf-book-body">
           <div id="pdfStatusBox" class="pdf-status-box">पुस्तक खुल्दैछ...</div>
-          <canvas id="pdfCanvas" class="pdf-canvas"></canvas>
+          <div id="pdfPagesList" class="pdf-pages-list"></div>
         </div>
       </div>`;
     document.body.appendChild(modal);
@@ -2406,22 +2482,48 @@ async function openPdfBookModal(book) {
     document.addEventListener("keydown", e => {
       if (modal.hidden) return;
       if (e.key === "Escape") closePdfBookModal();
-      else if (e.key === "ArrowLeft") renderPdfPage(activePdfPage - 1);
-      else if (e.key === "ArrowRight") renderPdfPage(activePdfPage + 1);
+      else if (e.key === "ArrowLeft") scrollToPdfPage(activePdfPage - 1);
+      else if (e.key === "ArrowRight") scrollToPdfPage(activePdfPage + 1);
     });
-    document.getElementById("pdfPrevBtn").addEventListener("click", () => renderPdfPage(activePdfPage - 1));
-    document.getElementById("pdfNextBtn").addEventListener("click", () => renderPdfPage(activePdfPage + 1));
+    document.getElementById("pdfPrevBtn").addEventListener("click", () => scrollToPdfPage(activePdfPage - 1));
+    document.getElementById("pdfNextBtn").addEventListener("click", () => scrollToPdfPage(activePdfPage + 1));
     document.getElementById("pdfPageSelect").addEventListener("change", e => {
-      renderPdfPage(parseInt(e.target.value, 10) || 1);
+      scrollToPdfPage(parseInt(e.target.value, 10) || 1);
     });
     document.getElementById("pdfZoomOutBtn").addEventListener("click", () => {
+      const keep = activePdfPage;
       activePdfScale = Math.max(0.6, +(activePdfScale - 0.2).toFixed(2));
-      renderPdfPage(activePdfPage);
+      buildPdfPageSlots();
+      scrollToPdfPage(keep);
     });
     document.getElementById("pdfZoomInBtn").addEventListener("click", () => {
-      activePdfScale = Math.min(2.6, +(activePdfScale + 0.2).toFixed(2));
-      renderPdfPage(activePdfPage);
+      const keep = activePdfPage;
+      activePdfScale = Math.min(2.4, +(activePdfScale + 0.2).toFixed(2));
+      buildPdfPageSlots();
+      scrollToPdfPage(keep);
     });
+    let pdfScrollTimer = null;
+    document.getElementById("pdfBookBody").addEventListener("scroll", () => {
+      clearTimeout(pdfScrollTimer);
+      pdfScrollTimer = setTimeout(() => {
+        const bodyEl = document.getElementById("pdfBookBody");
+        const listEl = document.getElementById("pdfPagesList");
+        if (!bodyEl || !listEl || !activePdfDoc) return;
+        const midY = bodyEl.getBoundingClientRect().top + bodyEl.clientHeight * 0.35;
+        let bestPage = activePdfPage;
+        for (const slot of listEl.children) {
+          const r = slot.getBoundingClientRect();
+          if (r.bottom >= midY) {
+            bestPage = parseInt(slot.dataset.page, 10) || 1;
+            break;
+          }
+        }
+        if (bestPage !== activePdfPage) {
+          activePdfPage = bestPage;
+          syncPdfNavUi();
+        }
+      }, 90);
+    }, { passive: true });
   }
 
   closePdfBookModal();
@@ -2433,17 +2535,15 @@ async function openPdfBookModal(book) {
   const dlLink = document.getElementById("pdfDownloadLink");
   const statusEl = document.getElementById("pdfStatusBox");
   const sel = document.getElementById("pdfPageSelect");
-  const canvas = document.getElementById("pdfCanvas");
   if (titleEl) titleEl.textContent = `📕 ${book.title}`;
   if (dlLink) {
     dlLink.href = `${book.url}?download=1`;
     dlLink.setAttribute("download", book.name || `${book.title}.pdf`);
   }
   if (sel) sel.innerHTML = `<option value="1">लोड हुँदै...</option>`;
-  if (canvas) { canvas.width = 0; canvas.height = 0; }
   if (statusEl) {
     statusEl.hidden = false;
-    statusEl.textContent = "PDF पुस्तक खुल्दैछ (डाउनलोड नगरी सिधै पढ्नुहोस्)...";
+    statusEl.textContent = "PDF पुस्तक खुल्दैछ (तल–माथि स्क्रोल गरेर पढ्नुहोस्)...";
   }
 
   modal.hidden = false;
@@ -2463,13 +2563,19 @@ async function openPdfBookModal(book) {
       return;
     }
     activePdfDoc = doc;
+    try {
+      const p1 = await doc.getPage(1);
+      const vp1 = p1.getViewport({ scale: 1 });
+      if (vp1.width > 0 && vp1.height > 0) pdfDefaultRatio = vp1.height / vp1.width;
+    } catch (_) {}
+
     const total = doc.numPages || 1;
     if (sel) {
       sel.innerHTML = Array.from({ length: total }, (_, i) =>
         `<option value="${i + 1}">पृष्ठ ${dig(i + 1)} / ${dig(total)}</option>`
       ).join("");
     }
-    await renderPdfPage(1);
+    buildPdfPageSlots();
   } catch (err) {
     if (statusEl) {
       statusEl.hidden = false;

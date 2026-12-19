@@ -1037,16 +1037,27 @@ mark.hl{background:#fff176;color:#000;padding:0 2px;border-radius:2px}
 .pdf-book-controls .btn-edit-amber{text-decoration:none}
 .pdf-book-body{
   flex:1 1 auto;min-height:0;overflow:auto;display:flex;flex-direction:column;
-  align-items:center;gap:10px;padding:12px 10px 24px;background:#2b2520;
-  -webkit-overflow-scrolling:touch;
+  align-items:center;gap:12px;padding:12px 10px 28px;background:#2b2520;
+  -webkit-overflow-scrolling:touch;touch-action:pan-x pan-y;overscroll-behavior:contain;
 }
+.pdf-pages-list{
+  display:flex;flex-direction:column;align-items:center;gap:12px;min-width:0;
+}
+.pdf-page-slot{
+  position:relative;display:flex;align-items:center;justify-content:center;
+  background:#fff;border-radius:6px;box-shadow:0 4px 18px rgba(0,0,0,.35);
+  flex-shrink:0;overflow:hidden;
+}
+.pdf-slot-label{
+  font-size:.82rem;font-weight:700;color:#6b5d4d;padding:12px;
+}
+.pdf-page-slot.is-ready .pdf-slot-label{display:none}
 .pdf-status-box{
   background:#fffdf8;color:#5c1111;border:1px solid #d8c8ad;border-radius:10px;
   padding:12px 16px;font-weight:700;font-size:.9rem;text-align:center;max-width:520px;
 }
 .pdf-canvas{
-  display:block;max-width:100%;height:auto;background:#fff;border-radius:6px;
-  box-shadow:0 4px 18px rgba(0,0,0,.35);
+  display:block;background:#fff;touch-action:pan-x pan-y;
 }
 @media (max-width:720px){
   .pdf-book-topbar{padding:8px 10px}
