@@ -2087,12 +2087,23 @@ let sraddhaBookIndex = (() => {
   } catch (_) { return 0; }
 })();
 
+const FALLBACK_SRADDHA_PAGES = Array.from({ length: 92 }, (_, i) =>
+  `Saraddha%20Kitab%20Images/${encodeURIComponent(`CamScanner 10-06-2024 08.43_${i + 1}.jpg`)}`
+);
+
 async function fetchSraddhaBookPages() {
   if (Array.isArray(sraddhaBookPages)) return sraddhaBookPages;
-  const res = await fetch("/api/sraddha-book");
-  if (!res.ok) throw new Error("किताब लोड हुन सकेन");
-  const data = await res.json();
-  sraddhaBookPages = Array.isArray(data.pages) ? data.pages : [];
+  try {
+    const res = await fetch("/api/sraddha-book");
+    if (res.ok) {
+      const data = await res.json();
+      if (Array.isArray(data.pages) && data.pages.length) {
+        sraddhaBookPages = data.pages;
+        return sraddhaBookPages;
+      }
+    }
+  } catch (_) {}
+  sraddhaBookPages = FALLBACK_SRADDHA_PAGES;
   return sraddhaBookPages;
 }
 
@@ -2219,12 +2230,33 @@ function renderSraddhaBookView() {
 
 let pdfBooksCache = null;
 
+const FALLBACK_PDF_BOOKS = [
+  "अग्निस्थापना विधि.pdf",
+  "अन्त्य कर्म पद्धति.pdf",
+  "रुद्राअष्टाध्यायी पुजा विधि.pdf",
+  "Rudrashtadhyayi - GIta Press Gorakhpur (1).pdf",
+  "Srimad Bhagavat Mahapuran Volume 1 Sanskrit Hindi.pdf",
+  "shreemad bhagwat mahapuran nepali.pdf"
+].map(name => ({
+  name,
+  title: name.replace(/\.pdf$/i, ""),
+  size: 0,
+  url: `किताबहरु/${encodeURIComponent(name)}`
+}));
+
 async function fetchPdfBooks() {
   if (Array.isArray(pdfBooksCache)) return pdfBooksCache;
-  const res = await fetch("/api/books");
-  if (!res.ok) throw new Error("पुस्तक सूची लोड हुन सकेन");
-  const data = await res.json();
-  pdfBooksCache = Array.isArray(data.books) ? data.books : [];
+  try {
+    const res = await fetch("/api/books");
+    if (res.ok) {
+      const data = await res.json();
+      if (Array.isArray(data.books) && data.books.length) {
+        pdfBooksCache = data.books;
+        return pdfBooksCache;
+      }
+    }
+  } catch (_) {}
+  pdfBooksCache = FALLBACK_PDF_BOOKS;
   return pdfBooksCache;
 }
 
