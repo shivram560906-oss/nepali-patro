@@ -6,9 +6,11 @@
 <title>शिवराम पञ्चाङ्गम् — पात्रो, यजमान, गोत्रावली र कर्मकाण्ड</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Devanagari:wght@400;600;700;800&family=Noto+Sans+Devanagari:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Noto+Serif+Devanagari:wght@400;600;700;800&family=Noto+Sans+Devanagari:wght@400;600;700;800&display=swap">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Devanagari:wght@400;600;700;800&family=Noto+Sans+Devanagari:wght@400;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Devanagari:wght@400;600;700;800&family=Noto+Sans+Devanagari:wght@400;600;700;800&display=swap" rel="stylesheet"></noscript>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%237c1919'/%3E%3Ctext x='32' y='44' font-size='36' text-anchor='middle' fill='%23ffe0b2'%3E%E0%A5%90%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="style.css?v=20261216d">
+<link rel="stylesheet" href="style.css?v=20261219d">
 </head>
 <body>
 <div class="container">
@@ -118,36 +120,29 @@
         <button type="button" id="closeModalBtn" class="icon-btn" aria-label="बन्द गर्नुहोस्">✕</button>
       </div>
     </div>
-    <form id="yajmanForm" class="modal-form">
+    <form id="yajmanForm" class="modal-form" novalidate>
       <div class="modal-body">
       <input type="hidden" id="editIndex" value="-1">
-      <div class="form-grid">
-        <label>यजमानको नाम *<input type="text" id="fName" required placeholder="उदा: रामप्रसाद शर्मा"></label>
-        <label>गोत्र १<input type="text" id="fGotra1" placeholder="उदा: आत्रेय गोत्र"></label>
-        <label>मोबाईल नम्बर<input type="text" id="fMobile" placeholder="९८XXXXXXXX"></label>
-        <label>ठेगाना<input type="text" id="fAddress" placeholder="उदा: आनन्दवाग, कपिलवस्तु"></label>
-        <label>गोत्र २ (मावली)<input type="text" id="fGotra2" placeholder="उदा: काश्यप गोत्र"></label>
+      <div class="form-grid yj-top-grid">
+        <label>नाम *<input type="text" id="fName" required placeholder="नाम" autocomplete="off"></label>
+        <label>गोत्र<input type="text" id="fGotra1" list="gotraOptions" placeholder="गोत्र" autocomplete="off"></label>
+        <label>ठेगाना<input type="text" id="fAddress" placeholder="ठेगाना" autocomplete="off"></label>
+        <label>सम्पर्क नम्बर<input type="text" id="fMobile" placeholder="सम्पर्क नम्बर" inputmode="tel" autocomplete="off"></label>
       </div>
 
       <div class="tithi-editor-section">
         <div class="section-row">
-          <h3>श्राद्ध / स्मृति तिथिहरू</h3>
-          <button type="button" id="addTithiRowBtn" class="btn-secondary">+ तिथि थप्नुहोस्</button>
+          <h3>श्राद्ध तिथिहरू</h3>
+          <button type="button" id="addTithiRowBtn" class="btn-secondary">+ अन्य थप्नुहोस्</button>
         </div>
-        <div id="tithiRowsContainer"></div>
+        <div id="tithiRowsContainer" class="tithi-fixed-list"></div>
       </div>
 
-      <div class="relations-editor-section">
-        <div class="section-row">
-          <h3>नाता, नाम र गोत्र</h3>
-          <button type="button" id="addRelationRowBtn" class="btn-secondary">+ नाता थप्नुहोस्</button>
-        </div>
-        <div id="relationRowsContainer"></div>
-        <datalist id="gotraOptions"></datalist>
-      </div>
+      <div id="familyGroupsContainer" class="family-groups-editor"></div>
+      <datalist id="gotraOptions"></datalist>
 
       <div class="form-grid family-notes-grid">
-        <label class="full-span">अन्य विवरण<input type="text" id="fAnya" placeholder="टिप्पणी भए"></label>
+        <label class="full-span">अन्य विवरण<input type="text" id="fAnya" placeholder="अन्य विवरण" autocomplete="off"></label>
       </div>
       </div>
 
@@ -170,7 +165,6 @@
 
       <div class="detail-topbar-actions">
         <button type="button" id="detailEditBtn" class="btn-edit-amber">✎ सम्पादन गर्नुहोस्</button>
-        <button type="button" id="detailCloseBtn" class="btn-ghost detail-top-close">बन्द गर्नुहोस्</button>
       </div>
     </div>
     <div id="detailModalBody" class="detail-body"></div>
@@ -180,10 +174,10 @@
 <input type="file" id="jsonImportInput" accept=".json,application/json" hidden>
 <input type="file" id="gotraImportInput" accept=".json,application/json" hidden>
 
-<script src="engine.js?v=20261216d"></script>
-<script src="yajman_data.js?v=20261216d"></script>
-<script src="gotra_data.js?v=20261216d"></script>
-<script src="relations.js?v=20261216d"></script>
-<script src="app.js?v=20261216d"></script>
+<script src="engine.js?v=20261219a"></script>
+<script src="yajman_data.js?v=20261219a"></script>
+<script src="gotra_data.js?v=20261219a"></script>
+<script src="relations.js?v=20261219a"></script>
+<script src="app.js?v=20261219d"></script></script>
 </body>
 </html>

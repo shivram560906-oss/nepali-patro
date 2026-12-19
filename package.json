@@ -1,0 +1,17 @@
+{
+  "name": "nepali-patro",
+  "version": "1.0.0",
+  "description": "फाइलहरू - `engine.js` — मुख्य इन्जिन (ब्राउजर र Node मा चल्छ, कुनै बाहिरी पुस्तकालय छैन) - `index.html`, `style.css`, `app.js` — वेबसाइटमा राख्न मिल्ने पाना (चारवटै फाइल एउटै फोल्डरमा) - `engine.cpp` — C++ संस्करण (`g++ -O2 -std=c++17 engine.cpp -o patro && ./patro`)",
+  "main": "engine.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node test_patro_2082_2083.js && node test_relations.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "pdf-parse": "^2.4.5"
+  }
+}
